@@ -1,0 +1,49 @@
+# .NET: compilação e pacotes
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.nupkg
+
+# .NET: testes e cobertura
+[Tt]est[Rr]esults/
+*.trx
+coverage*.json
+coverage*.xml
+
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+
+# Cópias locais do banco
+*.dump
+*.sql.gz
+
+# Editores
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.user
+*.suo
+
+# Claude Code: configurações pessoais
+.claude/settings.local.json
+
+# Node
+node_modules/
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
