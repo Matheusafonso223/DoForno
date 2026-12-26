@@ -1,11 +1,21 @@
+using DoForno.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DoForno.Api.Data;
 
-/// <summary>
-/// Representa a conexão com o banco no Entity Framework Core.
-/// As tabelas (DbSet) serão adicionadas junto com os Models.
-/// </summary>
+/// <summary>Ponte entre os Models em C# e as tabelas do MySQL.</summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+    public DbSet<Produto> Produtos => Set<Produto>();
+    public DbSet<Tamanho> Tamanhos => Set<Tamanho>();
+    public DbSet<ProdutoPreco> ProdutoPrecos => Set<ProdutoPreco>();
+    public DbSet<Ingrediente> Ingredientes => Set<Ingrediente>();
+    public DbSet<Promocao> Promocoes => Set<Promocao>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Aplica todas as classes da pasta Data/Configurations.
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
 }

@@ -14,6 +14,20 @@ Com o SDK do .NET 10 instalado, execute na raiz do projeto:
 - http://localhost:5169/api/health mostra se a API está no ar.
 - http://localhost:5169/openapi/v1.json traz a documentação OpenAPI.
 
+## Como configurar o banco
+Requer MySQL 8.0 e um banco vazio chamado doforno, em utf8mb4. Use o PowerShell na raiz do projeto.
+
+1. Execute backend/scripts/criar-usuario.sql no MySQL Workbench, como administrador, e guarde a senha gerada.
+2. Grave a conexão no User Secrets, fora do repositório:
+
+       powershell -ExecutionPolicy Bypass -File backend/scripts/configurar-conexao.ps1
+
+3. Crie as tabelas:
+
+       cd backend/DoForno.Api
+       dotnet tool restore
+       dotnet ef database update
+
 ## Organização
 - frontend/index.html contém o formulário e o quadro.
 - frontend/style.css usa CSS Grid para exibir três colunas no computador e uma no celular.
