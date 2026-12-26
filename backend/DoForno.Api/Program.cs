@@ -1,4 +1,6 @@
 using DoForno.Api.Data;
+using DoForno.Api.Errors;
+using DoForno.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // 1. Serviços: o que a aplicação tem disponível para usar.
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddScoped<ProdutoService>();
 
 // A conexão só é lida quando algum código pede o AppDbContext.
 // Por isso a API funciona mesmo antes de o banco ser configurado.
@@ -21,6 +26,9 @@ builder.Services.AddDbContext<AppDbContext>(opcoes =>
 var app = builder.Build();
 
 // 2. Pipeline: o caminho que cada requisição percorre.
+app.UseExceptionHandler(); // Erros não previstos viram uma resposta padronizada.
+app.UseStatusCodePages(); // Respostas como 404 também seguem o mesmo formato.
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi(); // GET /openapi/v1.json

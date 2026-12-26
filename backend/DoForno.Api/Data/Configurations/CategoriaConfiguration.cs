@@ -11,5 +11,8 @@ public class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
         builder.ToTable("categorias");
         builder.Property(c => c.Nome).HasMaxLength(60);
         builder.HasIndex(c => c.Nome).IsUnique();
+
+        // Cardápio inicial: gravado uma única vez, pela migration CardapioInicial.
+        builder.HasData(new Categoria { Id = 1, Nome = "Pizzas", Ordem = 1 });
     }
 }

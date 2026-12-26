@@ -30,5 +30,12 @@ public class ProdutoConfiguration : IEntityTypeConfiguration<Produto>
                 esquerda => esquerda.HasOne(typeof(Produto)).WithMany()
                     .HasForeignKey("ProdutoId").OnDelete(DeleteBehavior.Cascade),
                 ligacao => ligacao.HasKey("ProdutoId", "IngredienteId"));
+
+        // Os mesmos nomes usados no painel (frontend/app.js).
+        builder.HasData(
+            new Produto { Id = 1, Nome = "Calabresa", CategoriaId = 1 },
+            new Produto { Id = 2, Nome = "Marguerita", CategoriaId = 1 },
+            new Produto { Id = 3, Nome = "Quatro queijos", CategoriaId = 1 },
+            new Produto { Id = 4, Nome = "Frango com catupiry", CategoriaId = 1 });
     }
 }

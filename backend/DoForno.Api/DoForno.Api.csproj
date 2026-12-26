@@ -4,9 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Leva os comentários /// para a documentação OpenAPI. CS1591 avisaria sobre itens sem comentário. -->
+    <!-- Leva os comentários /// para a documentação OpenAPI. CS1591 e CS1573 avisariam sobre itens sem comentário. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
     <!-- Identifica a pasta de segredos deste projeto, que fica fora do repositório. -->
     <UserSecretsId>doforno-api</UserSecretsId>
   </PropertyGroup>

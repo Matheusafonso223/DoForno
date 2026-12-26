@@ -42,6 +42,15 @@ namespace DoForno.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("categorias", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ativa = true,
+                            Nome = "Pizzas",
+                            Ordem = 1
+                        });
                 });
 
             modelBuilder.Entity("DoForno.Api.Models.Ingrediente", b =>
@@ -101,6 +110,36 @@ namespace DoForno.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("produtos", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ativo = true,
+                            CategoriaId = 1,
+                            Nome = "Calabresa"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ativo = true,
+                            CategoriaId = 1,
+                            Nome = "Marguerita"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ativo = true,
+                            CategoriaId = 1,
+                            Nome = "Quatro queijos"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ativo = true,
+                            CategoriaId = 1,
+                            Nome = "Frango com catupiry"
+                        });
                 });
 
             modelBuilder.Entity("DoForno.Api.Models.ProdutoPreco", b =>
@@ -122,6 +161,32 @@ namespace DoForno.Api.Data.Migrations
                     b.ToTable("produto_precos", null, t =>
                         {
                             t.HasCheckConstraint("CK_produto_precos_Valor", "`Valor` > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            ProdutoId = 1,
+                            TamanhoId = 1,
+                            Valor = 40m
+                        },
+                        new
+                        {
+                            ProdutoId = 2,
+                            TamanhoId = 1,
+                            Valor = 45m
+                        },
+                        new
+                        {
+                            ProdutoId = 3,
+                            TamanhoId = 1,
+                            Valor = 50m
+                        },
+                        new
+                        {
+                            ProdutoId = 4,
+                            TamanhoId = 1,
+                            Valor = 48m
                         });
                 });
 
@@ -198,6 +263,16 @@ namespace DoForno.Api.Data.Migrations
                     b.ToTable("tamanhos", null, t =>
                         {
                             t.HasCheckConstraint("CK_tamanhos_Fatias", "`Fatias` > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ativo = true,
+                            Fatias = 8,
+                            Nome = "Grande",
+                            Ordem = 3
                         });
                 });
 

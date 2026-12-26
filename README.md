@@ -13,6 +13,7 @@ Com o SDK do .NET 10 instalado, execute na raiz do projeto:
 
 - http://localhost:5169/api/health mostra se a API está no ar.
 - http://localhost:5169/openapi/v1.json traz a documentação OpenAPI.
+- http://localhost:5169/api/produtos lista o cardápio. Requer o banco configurado.
 
 ## Como configurar o banco
 Requer MySQL 8.0 e um banco vazio chamado doforno, em utf8mb4. Use o PowerShell na raiz do projeto.
@@ -22,7 +23,7 @@ Requer MySQL 8.0 e um banco vazio chamado doforno, em utf8mb4. Use o PowerShell 
 
        powershell -ExecutionPolicy Bypass -File backend/scripts/configurar-conexao.ps1
 
-3. Crie as tabelas:
+3. Crie as tabelas e o cardápio inicial:
 
        cd backend/DoForno.Api
        dotnet tool restore

@@ -1,5 +1,6 @@
 -- Cria o usuário da aplicação, com acesso somente ao banco doforno.
 -- Execute uma única vez, conectado como administrador (MySQL Workbench).
+-- Rode o script inteiro (Ctrl+Shift+Enter), e não só o comando sob o cursor.
 -- Este script não cria, altera nem apaga bancos de dados.
 
 -- O próprio MySQL gera a senha e a mostra no resultado (coluna "generated password").
@@ -11,5 +12,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE,
       CREATE, ALTER, DROP, INDEX, REFERENCES
    ON `doforno`.* TO 'doforno_app'@'localhost';
 
--- Conferência: deve listar apenas USAGE e as permissões em doforno.
+-- Conferência: devem aparecer duas linhas, USAGE e as permissões em doforno.
 SHOW GRANTS FOR 'doforno_app'@'localhost';

@@ -24,5 +24,12 @@ public class ProdutoPrecoConfiguration : IEntityTypeConfiguration<ProdutoPreco>
             .WithMany()
             .HasForeignKey(p => p.TamanhoId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Preços do tamanho Grande, iguais aos do painel.
+        builder.HasData(
+            new ProdutoPreco { ProdutoId = 1, TamanhoId = 1, Valor = 40m },
+            new ProdutoPreco { ProdutoId = 2, TamanhoId = 1, Valor = 45m },
+            new ProdutoPreco { ProdutoId = 3, TamanhoId = 1, Valor = 50m },
+            new ProdutoPreco { ProdutoId = 4, TamanhoId = 1, Valor = 48m });
     }
 }
