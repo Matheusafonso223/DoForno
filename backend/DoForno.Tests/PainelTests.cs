@@ -8,9 +8,10 @@ namespace DoForno.Tests;
 /// <summary>O endpoint do painel e a entrega das páginas do frontend.</summary>
 public class PainelTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
-    private readonly HttpClient _http = api.CreateClient();
+    private readonly HttpClient _http = api.Autenticado;
 
     public Task InitializeAsync() => api.LimparAsync();
+
     public Task DisposeAsync() => Task.CompletedTask;
 
     /// <summary>Grava direto no banco um pedido que percorreu os status informados.</summary>
@@ -50,6 +51,8 @@ public class PainelTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLife
 
     [Theory]
     [InlineData("/", "text/html")]
+    [InlineData("/login.html", "text/html")]
+    [InlineData("/login.js", "text/javascript")]
     [InlineData("/app.js", "text/javascript")]
     [InlineData("/api.js", "text/javascript")]
     [InlineData("/style.css", "text/css")]
@@ -58,7 +61,7 @@ public class PainelTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLife
         var resposta = await _http.GetAsync(caminho);
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal(tipo, resposta.Content.Headers.ContentType!.MediaType);
-        Assert.True(resposta.Headers.CacheControl!.NoCache);
+        Assert.True(resposta.Headers.CacheControl is { NoCache: true } or { NoStore: true });
     }
 
     [Theory]

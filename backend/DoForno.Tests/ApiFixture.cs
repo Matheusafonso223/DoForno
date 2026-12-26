@@ -1,4 +1,8 @@
+using System.Net.Http.Json;
+using DoForno.Api.Administracao;
 using DoForno.Api.Data;
+using DoForno.Api.DTOs;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -19,6 +23,12 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly string _nomeBanco = $"doforno_teste_{Guid.NewGuid():N}";
     private readonly string? _servidorMySql = Environment.GetEnvironmentVariable("DOFORNO_TESTES_MYSQL");
 
+    public const string Email = "equipe@doforno.test";
+    public const string Senha = "frase longa de teste";
+
+    /// <summary>Sessão pronta, para testes em que o login não é o assunto.</summary>
+    public HttpClient Autenticado { get; private set; } = null!;
+
     public RelogioDeTeste Relogio { get; } = new();
 
     private string ArquivoSqlite => Path.Combine(Path.GetTempPath(), _nomeBanco + ".db");
@@ -27,10 +37,12 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     {
         // Fora de Development o User Secrets não é lido: os testes não alcançam o banco real.
         builder.UseEnvironment("Testing");
+        builder.UseSetting("Login:TentativasPorMinuto", "1000"); // Há um teste próprio para o limite.
 
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Relogio);
+            services.AddDataProtection().UseEphemeralDataProtectionProvider(); // Chaves só em memória.
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>(opcoes =>
@@ -46,11 +58,48 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         });
     }
 
-    public async Task InitializeAsync() => await NoBancoAsync(async db =>
+    public async Task InitializeAsync()
     {
-        if (_servidorMySql is null) await db.Database.EnsureCreatedAsync();
-        else await db.Database.MigrateAsync();
+        await NoBancoAsync(async db =>
+        {
+            if (_servidorMySql is null) await db.Database.EnsureCreatedAsync();
+            else await db.Database.MigrateAsync();
+        });
+        await CriarAdministradorAsync(Email);
+        Autenticado = await CriarNavegadorAutenticadoAsync();
+    }
+
+    public async Task CriarAdministradorAsync(string email)
+    {
+        await using var escopo = Services.CreateAsyncScope();
+        Assert.Empty(await CriarAdministrador.CriarAsync(escopo.ServiceProvider, email, Senha));
+    }
+
+    /// <summary>Navegador sem sessão. Usa HTTPS porque os cookies só trafegam assim fora de Development.</summary>
+    public HttpClient CriarNavegador() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"),
+        AllowAutoRedirect = false
     });
+
+    /// <summary>Navegador que já passou pelo login, com o token CSRF em todos os envios.</summary>
+    public async Task<HttpClient> CriarNavegadorAutenticadoAsync(string email = Email)
+    {
+        var http = CriarNavegador();
+        await RenovarTokenAsync(http);
+        var resposta = await http.PostAsJsonAsync("/api/auth/login", new { email, senha = Senha });
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, resposta.StatusCode);
+        await RenovarTokenAsync(http); // O token é outro depois do login.
+        return http;
+    }
+
+    public static async Task<SessaoResponse> RenovarTokenAsync(HttpClient http)
+    {
+        var sessao = (await http.GetFromJsonAsync<SessaoResponse>("/api/auth/sessao"))!;
+        http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", sessao.TokenCsrf);
+        return sessao;
+    }
 
     async Task IAsyncLifetime.DisposeAsync()
     {

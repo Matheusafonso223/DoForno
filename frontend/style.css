@@ -297,3 +297,78 @@ article button.cancelar:hover:enabled {
     color: #252a22;
     border-left: 5px solid #eab308;
 }
+
+/* Login e sessão */
+.sessao {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.sessao button {
+    padding: 8px 14px;
+    background: none;
+    border: 1px solid #ffffff66;
+    font-size: 14px;
+}
+
+.sessao button:hover:enabled {
+    background: #ffffff1a;
+    filter: none;
+}
+
+.pagina-login main {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 200px);
+}
+
+.cartao-login {
+    width: min(420px, 100%);
+    padding: 32px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-top: 5px solid #b83517;
+}
+
+.cartao-login h1 {
+    font-size: 38px;
+}
+
+.cartao-login p:first-of-type {
+    margin: 8px 0 24px;
+}
+
+.cartao-login > button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.cartao-login .mostrar-senha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.mostrar-senha input {
+    width: auto;
+    margin: 0;
+    accent-color: #193d32;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #eab308;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    header span {
+        display: none;
+    }
+}

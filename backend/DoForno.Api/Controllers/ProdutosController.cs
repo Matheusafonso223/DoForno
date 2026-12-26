@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using DoForno.Api.DTOs;
 using DoForno.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoForno.Api.Controllers;
@@ -15,6 +16,7 @@ public class ProdutosController(ProdutoService produtoService) : ControllerBase
     /// <response code="400">O filtro informado é inválido.</response>
     /// <response code="503">O banco de dados está indisponível.</response>
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType<IReadOnlyList<ProdutoResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]

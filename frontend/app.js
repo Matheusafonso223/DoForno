@@ -321,8 +321,24 @@ function voltarDoFormulario() {
   $('#dialogoPedido').close()
 }
 
+/* Sessão */
+
+async function sair() {
+  $('#sair').disabled = true
+  try {
+    await api.sair()
+    sessionStorage.removeItem(chaveTentativa)
+    location.replace('/login.html')
+  } catch (erro) {
+    if (erro.status === 401) return   // A sessão já tinha acabado; api.js leva ao login.
+    avisar('Não foi possível sair. ' + erro.message, 'erro')
+    $('#sair').disabled = false
+  }
+}
+
 /* Início */
 
+$('#sair').onclick = sair
 $('#novo').onclick = abrirFormulario
 $('#voltar').onclick = voltarDoFormulario
 $('#formPedido').onsubmit = enviarPedido
@@ -331,6 +347,7 @@ $('#manterPedido').onclick = () => $('#dialogoCancelar').close()
 
 if (location.protocol === 'file:') {
   $('#novo').disabled = true
+  $('#sair').hidden = true
   $('#resumo').textContent = ''
   $('#conexao').textContent = 'O painel agora funciona junto com a API. Inicie a API e abra http://localhost:5169.'
   $('#conexao').hidden = false

@@ -10,9 +10,10 @@ namespace DoForno.Tests;
 /// <summary>A API completa: HTTP, validação, serviço e banco.</summary>
 public class PedidosApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
-    private readonly HttpClient _http = api.CreateClient();
+    private readonly HttpClient _http = api.Autenticado;
 
     public Task InitializeAsync() => api.LimparAsync();
+
     public Task DisposeAsync() => Task.CompletedTask;
 
     private static object Corpo(int quantidade = 1, int produtoId = 1, string nome = "Mesa 8") => new

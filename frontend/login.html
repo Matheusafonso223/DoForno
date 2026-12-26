@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoForno • Entrar</title>
+<link rel="stylesheet" href="style.css">
+<body class="pagina-login">
+<header><strong>◒ DoForno</strong><span>PIZZARIA &nbsp; / &nbsp; COZINHA</span></header>
+<main>
+<form id="formLogin" class="cartao-login" method="post">
+<h1>Entrar</h1>
+<p>Acesso da equipe ao painel de pedidos.</p>
+<label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="256" autofocus></label>
+<label>Senha<input name="senha" id="senha" type="password" autocomplete="current-password" required maxlength="128"></label>
+<label class="mostrar-senha"><input type="checkbox" id="mostrar">Mostrar senha</label>
+<p id="erroLogin" class="erro-formulario" role="alert" hidden></p>
+<button id="entrar">Entrar</button>
+</form>
+</main>
+<script src="api.js"></script>
+<script src="login.js"></script>
+</html>

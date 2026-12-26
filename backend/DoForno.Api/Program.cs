@@ -1,5 +1,7 @@
+using DoForno.Api.Administracao;
 using DoForno.Api.Data;
 using DoForno.Api.Errors;
+using DoForno.Api.Seguranca;
 using DoForno.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -8,13 +10,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Serviços: o que a aplicação tem disponível para usar.
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(opcoes =>
+{
+    var seguranca = new OpenApiSeguranca("DoForno.Sessao");
+    opcoes.AddDocumentTransformer(seguranca);
+    opcoes.AddOperationTransformer(seguranca);
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ProdutoService>();
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<IndicadorService>();
 builder.Services.AddScoped<PainelService>();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddSingleton(TimeProvider.System); // Relógio trocável nos testes.
 
 // A conexão só é lida quando algum código pede o AppDbContext.
@@ -28,32 +36,60 @@ builder.Services.AddDbContext<AppDbContext>(opcoes =>
     opcoes.UseMySQL(conexao);
 });
 
+builder.AddSeguranca();
+
 var app = builder.Build();
 
-// 2. Pipeline: o caminho que cada requisição percorre.
+// "dotnet run -- criar-admin" cria uma conta e termina, sem iniciar o servidor.
+if (args is [CriarAdministrador.Comando])
+{
+    return await CriarAdministrador.ExecutarAsync(app.Services);
+}
+
+// 2. Pipeline: o caminho que cada requisição percorre. A ordem importa.
 app.UseExceptionHandler(); // Erros não previstos viram uma resposta padronizada.
 app.UseStatusCodePages(); // Respostas como 404 também seguem o mesmo formato.
+app.UseCabecalhosDeSeguranca();
 
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
-    app.MapOpenApi(); // GET /openapi/v1.json
-}
-else
-{
+    app.UseHsts(); // O navegador passa a usar somente HTTPS.
     app.UseHttpsRedirection();
 }
 
-// Entrega o painel (HTML, CSS e JS) no mesmo endereço da API, o que dispensa CORS.
 var frontend = new PhysicalFileProvider(
     Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "frontend")));
+
+// Arquivos liberados sem login. Qualquer outro arquivo do frontend exige sessão.
+string[] publicos = ["/login.html", "/login.js", "/api.js", "/style.css"];
+app.UseWhen(
+    contexto => publicos.Contains(contexto.Request.Path.Value, StringComparer.OrdinalIgnoreCase),
+    ramo => ramo.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = frontend,
+        // O navegador confere se há versão nova antes de usar a cópia guardada.
+        OnPrepareResponse = arquivo => arquivo.Context.Response.Headers.CacheControl = "no-cache"
+    }));
+
+app.UseRateLimiter();
+app.UseAuthentication(); // Quem é? Lê o cookie de sessão.
+app.UseAuthorization(); // Pode? Barra quem não é administrador.
+app.UseProtecaoCsrf();
+
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontend }); // "/" abre o index.html.
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = frontend,
-    // O navegador confere se há versão nova antes de usar a cópia guardada.
-    OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
+    // Não guarda cópia do painel: depois de sair, o botão Voltar não o mostra.
+    OnPrepareResponse = arquivo => arquivo.Context.Response.Headers.CacheControl = "no-store"
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous(); // GET /openapi/v1.json
+}
 
 app.MapControllers();
 
 app.Run();
+return 0;
