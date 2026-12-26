@@ -2,6 +2,7 @@ using DoForno.Api.Data;
 using DoForno.Api.Errors;
 using DoForno.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ProdutoService>();
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<IndicadorService>();
+builder.Services.AddScoped<PainelService>();
 builder.Services.AddSingleton(TimeProvider.System); // Relógio trocável nos testes.
 
 // A conexão só é lida quando algum código pede o AppDbContext.
@@ -40,6 +42,17 @@ else
 {
     app.UseHttpsRedirection();
 }
+
+// Entrega o painel (HTML, CSS e JS) no mesmo endereço da API, o que dispensa CORS.
+var frontend = new PhysicalFileProvider(
+    Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "frontend")));
+app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontend }); // "/" abre o index.html.
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = frontend,
+    // O navegador confere se há versão nova antes de usar a cópia guardada.
+    OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.MapControllers();
 

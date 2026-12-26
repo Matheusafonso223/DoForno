@@ -220,3 +220,80 @@ article button:last-child {
     padding-top: 10px;
     border-top: 1px solid #eeeeee;
 }
+
+/* Integração com a API */
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+    filter: none;
+}
+
+fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+fieldset:disabled {
+    opacity: 0.6;
+}
+
+#manterPedido {
+    background: #eee;
+    color: #333;
+}
+
+article button.cancelar {
+    flex: none;
+    margin: -8px -8px -8px 0;
+    padding: 4px 8px;
+    min-height: 32px;
+    background: none;
+    color: #b83517;
+    font-size: 13px;
+}
+
+article button.cancelar:hover:enabled {
+    background: #fbeae5;
+    filter: none;
+}
+
+#conexao,
+.erro-formulario {
+    background: #fbeae5;
+    color: #8a2710;
+    border-left: 5px solid #b83517;
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+
+#avisos {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1;
+    display: grid;
+    gap: 10px;
+    width: min(360px, calc(100% - 40px));
+    pointer-events: none;
+}
+
+.aviso {
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 13px;
+    background: #193d32;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.aviso.erro {
+    background: #8a2710;
+}
+
+.aviso.conflito {
+    background: #f9e8c7;
+    color: #252a22;
+    border-left: 5px solid #eab308;
+}

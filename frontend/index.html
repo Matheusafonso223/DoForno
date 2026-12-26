@@ -7,7 +7,8 @@
 <header><strong>◒ DoForno</strong><span>PIZZARIA &nbsp; / &nbsp; COZINHA</span></header>
 <main>
 <div class="row"><h1>Pedidos</h1><button id="novo">＋ Novo pedido</button></div>
-<p id="resumo" aria-live="polite"></p>
+<p id="conexao" role="alert" hidden></p>
+<p id="resumo" aria-live="polite">Carregando pedidos…</p>
 
 <div class="dashboard">
     <div class="indicador">
@@ -21,7 +22,7 @@
     </div>
 
     <div class="indicador">
-        <span>Entregues</span>
+        <span>Entregues hoje</span>
         <h2 id="totalEntregues">0</h2>
     </div>
 
@@ -31,18 +32,28 @@
     </div>
 </div>
 
-<section id="quadro"></section>
-<details><summary id="historico"></summary><div id="fim"></div></details>
+<section id="quadro" aria-busy="true"></section>
+<details><summary id="historico">Entregues hoje</summary><div id="fim"></div></details>
 </main>
-<dialog>
-<form>
+<dialog id="dialogoPedido">
+<form id="formPedido">
 <h2>Novo pedido</h2>
+<fieldset id="campos">
 <label>Identificação<input name="nome" placeholder="Ex. Mesa 8" required maxlength="35" pattern=".*\S.*"></label>
-<label>Pizza grande<select name="pizza"><option>Calabresa</option><option>Marguerita</option><option>Quatro queijos</option><option>Frango com catupiry</option></select></label>
+<label>Pizza<select name="pizza" id="pizza"></select></label>
 <label>Quantidade<input name="qtd" type="number" min="1" max="20" required value="1"></label>
 <label>Observação<input name="obs" maxlength="90" placeholder="Ex. Sem cebola"></label>
-<div class="row"><button type="button" id="voltar">Cancelar</button><button>Adicionar</button></div>
+</fieldset>
+<p id="erroPedido" class="erro-formulario" role="alert" hidden></p>
+<div class="row"><button type="button" id="voltar">Cancelar</button><button id="enviar">Adicionar</button></div>
 </form>
 </dialog>
+<dialog id="dialogoCancelar" aria-labelledby="tituloCancelar">
+<h2 id="tituloCancelar">Cancelar pedido?</h2>
+<p id="textoCancelar"></p>
+<div class="row"><button type="button" id="manterPedido">Manter pedido</button><button type="button" id="confirmarCancelar">Cancelar pedido</button></div>
+</dialog>
+<div id="avisos" role="status" aria-live="polite"></div>
+<script src="api.js"></script>
 <script src="app.js"></script>
 </html>

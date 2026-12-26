@@ -8,9 +8,6 @@ namespace DoForno.Api.Services;
 /// <summary>Números do painel, calculados pelo banco.</summary>
 public class IndicadorService(AppDbContext db, TimeProvider relogio)
 {
-    private static readonly TimeZoneInfo Brasilia =
-        TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
-
     public async Task<IndicadoresResponse> ObterAsync(CancellationToken cancellationToken)
     {
         var porStatus = await db.Pedidos
@@ -18,11 +15,7 @@ public class IndicadorService(AppDbContext db, TimeProvider relogio)
             .Select(g => new { Status = g.Key, Quantidade = g.Count(), Valor = g.Sum(p => p.ValorTotal) })
             .ToDictionaryAsync(g => g.Status, cancellationToken);
 
-        // O dia começa à meia-noite de Brasília, mas as datas do banco estão em UTC.
-        var hoje = TimeZoneInfo.ConvertTime(relogio.GetUtcNow(), Brasilia).Date;
-        var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(hoje, Brasilia);
-        var fimUtc = TimeZoneInfo.ConvertTimeToUtc(hoje.AddDays(1), Brasilia);
-
+        var (inicioUtc, fimUtc) = DiaDeBrasilia.Hoje(relogio);
         var entreguesHoje = db.Pedidos.Where(p => p.Status == StatusPedido.Entregue
             && p.EntregueEmUtc >= inicioUtc && p.EntregueEmUtc < fimUtc);
 
