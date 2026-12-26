@@ -14,6 +14,10 @@ Com o SDK do .NET 10 instalado, execute na raiz do projeto:
 - http://localhost:5169/api/health mostra se a API está no ar.
 - http://localhost:5169/openapi/v1.json traz a documentação OpenAPI.
 - http://localhost:5169/api/produtos lista o cardápio. Requer o banco configurado.
+- /api/pedidos cria, lista, consulta, muda o status e cancela pedidos. O fluxo é NaFila, EmPreparo, Pronto e Entregue.
+- /api/indicadores traz os números do painel.
+
+A API ainda não tem login. Execute-a somente na sua máquina.
 
 ## Como configurar o banco
 Requer MySQL 8.0 e um banco vazio chamado doforno, em utf8mb4. Use o PowerShell na raiz do projeto.
@@ -28,6 +32,13 @@ Requer MySQL 8.0 e um banco vazio chamado doforno, em utf8mb4. Use o PowerShell 
        cd backend/DoForno.Api
        dotnet tool restore
        dotnet ef database update
+
+## Como executar os testes
+
+    dotnet test backend/DoForno.slnx
+
+Os testes usam um banco SQLite temporário e não acessam o banco doforno.
+Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servidor de testes, com um usuário que possa criar e apagar bancos.
 
 ## Organização
 - frontend/index.html contém o formulário e o quadro.

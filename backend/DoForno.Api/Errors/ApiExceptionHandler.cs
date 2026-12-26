@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DoForno.Api.Errors;
 
 /// <summary>
-/// Trata os erros não previstos de toda a API. O detalhe técnico vai para o log;
-/// o cliente recebe somente uma mensagem genérica.
+/// Transforma as exceções da API em respostas padronizadas. Regras de negócio mostram a
+/// própria mensagem; nos erros técnicos, o detalhe vai só para o log.
 /// </summary>
 public class ApiExceptionHandler(
     IProblemDetailsService problemDetailsService,
@@ -15,12 +15,20 @@ public class ApiExceptionHandler(
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        logger.LogError(exception, "Erro ao processar {Metodo} {Caminho}",
-            httpContext.Request.Method, httpContext.Request.Path);
+        var (status, titulo) = exception switch
+        {
+            RegraDeNegocioException => (StatusCodes.Status422UnprocessableEntity, exception.Message),
+            ConflitoException => (StatusCodes.Status409Conflict, exception.Message),
+            _ when VeioDoBanco(exception) => (StatusCodes.Status503ServiceUnavailable,
+                "O banco de dados está indisponível. Tente novamente em instantes."),
+            _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro interno.")
+        };
 
-        var (status, titulo) = VeioDoBanco(exception)
-            ? (StatusCodes.Status503ServiceUnavailable, "O banco de dados está indisponível. Tente novamente em instantes.")
-            : (StatusCodes.Status500InternalServerError, "Ocorreu um erro interno.");
+        if (status >= 500)
+        {
+            logger.LogError(exception, "Erro ao processar {Metodo} {Caminho}",
+                httpContext.Request.Method, httpContext.Request.Path);
+        }
 
         httpContext.Response.StatusCode = status;
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext

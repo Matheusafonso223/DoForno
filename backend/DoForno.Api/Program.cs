@@ -11,6 +11,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ProdutoService>();
+builder.Services.AddScoped<PedidoService>();
+builder.Services.AddScoped<IndicadorService>();
+builder.Services.AddSingleton(TimeProvider.System); // Relógio trocável nos testes.
 
 // A conexão só é lida quando algum código pede o AppDbContext.
 // Por isso a API funciona mesmo antes de o banco ser configurado.

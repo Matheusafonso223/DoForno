@@ -12,6 +12,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProdutoPreco> ProdutoPrecos => Set<ProdutoPreco>();
     public DbSet<Ingrediente> Ingredientes => Set<Ingrediente>();
     public DbSet<Promocao> Promocoes => Set<Promocao>();
+    public DbSet<Pedido> Pedidos => Set<Pedido>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -53,6 +53,34 @@ namespace DoForno.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DoForno.Api.Models.HistoricoStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AlteradoEmUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StatusAnterior")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("StatusNovo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId");
+
+                    b.ToTable("historico_status", (string)null);
+                });
+
             modelBuilder.Entity("DoForno.Api.Models.Ingrediente", b =>
                 {
                     b.Property<int>("Id")
@@ -79,6 +107,111 @@ namespace DoForno.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("ingredientes", (string)null);
+                });
+
+            modelBuilder.Entity("DoForno.Api.Models.ItemPedido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("NomeProduto")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<string>("NomeTamanho")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecoUnitario")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TamanhoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProdutoId");
+
+                    b.HasIndex("TamanhoId");
+
+                    b.HasIndex("PedidoId", "ProdutoId", "TamanhoId")
+                        .IsUnique();
+
+                    b.ToTable("itens_pedido", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_itens_pedido_PrecoUnitario", "`PrecoUnitario` > 0");
+
+                            t.HasCheckConstraint("CK_itens_pedido_Quantidade", "`Quantidade` BETWEEN 1 AND 20");
+                        });
+                });
+
+            modelBuilder.Entity("DoForno.Api.Models.Pedido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ChaveIdempotencia")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EntregueEmUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("HashConteudo")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Identificacao")
+                        .IsRequired()
+                        .HasMaxLength(35)
+                        .HasColumnType("varchar(35)");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(90)
+                        .HasColumnType("varchar(90)");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<decimal>("ValorTotal")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChaveIdempotencia")
+                        .IsUnique();
+
+                    b.HasIndex("EntregueEmUtc");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("pedidos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_pedidos_Status", "`Status` IN ('NaFila', 'EmPreparo', 'Pronto', 'Entregue', 'Cancelado')");
+
+                            t.HasCheckConstraint("CK_pedidos_ValorTotal", "`ValorTotal` > 0");
+                        });
                 });
 
             modelBuilder.Entity("DoForno.Api.Models.Produto", b =>
@@ -306,6 +439,36 @@ namespace DoForno.Api.Data.Migrations
                     b.ToTable("promocao_produtos");
                 });
 
+            modelBuilder.Entity("DoForno.Api.Models.HistoricoStatus", b =>
+                {
+                    b.HasOne("DoForno.Api.Models.Pedido", null)
+                        .WithMany("Historico")
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DoForno.Api.Models.ItemPedido", b =>
+                {
+                    b.HasOne("DoForno.Api.Models.Pedido", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DoForno.Api.Models.Produto", null)
+                        .WithMany()
+                        .HasForeignKey("ProdutoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DoForno.Api.Models.Tamanho", null)
+                        .WithMany()
+                        .HasForeignKey("TamanhoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DoForno.Api.Models.Produto", b =>
                 {
                     b.HasOne("DoForno.Api.Models.Categoria", "Categoria")
@@ -369,6 +532,13 @@ namespace DoForno.Api.Data.Migrations
             modelBuilder.Entity("DoForno.Api.Models.Categoria", b =>
                 {
                     b.Navigation("Produtos");
+                });
+
+            modelBuilder.Entity("DoForno.Api.Models.Pedido", b =>
+                {
+                    b.Navigation("Historico");
+
+                    b.Navigation("Itens");
                 });
 
             modelBuilder.Entity("DoForno.Api.Models.Produto", b =>
