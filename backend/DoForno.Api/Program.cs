@@ -71,6 +71,25 @@ app.UseWhen(
         OnPrepareResponse = arquivo => arquivo.Context.Response.Headers.CacheControl = "no-cache"
     }));
 
+// Área do cliente, em /cardapio. É pública e termina aqui: o que não existir nela responde 404,
+// sem passar pelo login nem alcançar os arquivos do painel.
+var cardapio = new PhysicalFileProvider(Path.Combine(frontend.Root, "cardapio"));
+app.MapWhen(contexto => contexto.Request.Path.StartsWithSegments("/cardapio"), ramo =>
+{
+    ramo.UseDefaultFiles(new DefaultFilesOptions
+    {
+        FileProvider = cardapio,
+        RequestPath = "/cardapio",
+        RedirectToAppendTrailingSlash = false // Mantém o endereço como /cardapio.
+    });
+    ramo.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = cardapio,
+        RequestPath = "/cardapio",
+        OnPrepareResponse = arquivo => arquivo.Context.Response.Headers.CacheControl = "no-cache"
+    });
+});
+
 app.UseRateLimiter();
 app.UseAuthentication(); // Quem é? Lê o cookie de sessão.
 app.UseAuthorization(); // Pode? Barra quem não é administrador.

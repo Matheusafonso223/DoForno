@@ -9,13 +9,18 @@ public class ProdutoService(AppDbContext db)
 {
     /// <summary>
     /// Lista o que pode ser vendido: produto e categoria ativos,
-    /// com preço em pelo menos um tamanho ativo.
+    /// com preço em pelo menos um tamanho ativo. Com incluirIndisponiveis, traz também os
+    /// produtos ativos sem preço à venda, para o cliente saber que existem.
     /// </summary>
     public async Task<IReadOnlyList<ProdutoResponse>> ListarAsync(
-        int? categoriaId, CancellationToken cancellationToken)
+        int? categoriaId, bool incluirIndisponiveis, CancellationToken cancellationToken)
     {
-        var consulta = db.Produtos.Where(p =>
-            p.Ativo && p.Categoria!.Ativa && p.Precos.Any(preco => preco.Tamanho!.Ativo));
+        var consulta = db.Produtos.Where(p => p.Ativo && p.Categoria!.Ativa);
+
+        if (!incluirIndisponiveis)
+        {
+            consulta = consulta.Where(p => p.Precos.Any(preco => preco.Tamanho!.Ativo));
+        }
 
         if (categoriaId is not null)
         {
@@ -36,7 +41,9 @@ public class ProdutoService(AppDbContext db)
                     .OrderBy(preco => preco.Tamanho!.Ordem)
                     .Select(preco => new PrecoResponse(
                         preco.TamanhoId, preco.Tamanho!.Nome, preco.Tamanho.Fatias, preco.Valor))
-                    .ToList()))
+                    .ToList(),
+                p.Ingredientes.OrderBy(i => i.Nome).Select(i => i.Nome).ToList()))
+            .AsSplitQuery() // Preços e ingredientes em consultas separadas, sem multiplicar linhas.
             .ToListAsync(cancellationToken);
     }
 }

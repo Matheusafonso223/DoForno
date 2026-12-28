@@ -1,5 +1,5 @@
 # DoForno 🍕
-Painel responsivo para acompanhar pedidos de uma pizzaria, da fila até a entrega.
+Cardápio digital para clientes e painel para acompanhar os pedidos de uma pizzaria, da fila até a entrega.
 
 ## Como executar
 Requer o SDK do .NET 10 e o banco configurado (veja abaixo). Na raiz do projeto:
@@ -10,17 +10,26 @@ Abra http://localhost:5169 no Chrome ou Edge e entre com a conta de administrado
 Clique em Novo pedido, informe uma mesa, escolha a pizza e adicione. Avance o pedido até Entregues hoje. Use Voltar para corrigir uma mudança de etapa.
 O painel se atualiza a cada 5 segundos. Use Ctrl+C no terminal para encerrar.
 
+## Cardápio do cliente
+Abra http://localhost:5169/cardapio. A página é pública, não exige login e mostra os produtos e preços do banco.
+
+- Fotos e destaques: edite frontend/cardapio/visual.js. Um sabor sem foto usa a ilustração padrão.
+- Produto indisponível: um produto ativo sem preço em nenhum tamanho ativo aparece como "Indisponível no momento".
+- Produto fora do cardápio: um produto desativado não aparece.
+- Descrição e ingredientes: aparecem quando cadastrados no banco. Sem ingredientes, a página orienta a consultar a equipe.
+- Assistente virtual: o espaço no canto inferior direito está reservado no HTML e no CSS, ainda oculto.
+
 ## Endereços da API
 - /api/health mostra se a API está no ar.
 - /openapi/v1.json traz a documentação OpenAPI.
 - /api/painel traz os pedidos e os números do painel em uma resposta.
-- /api/produtos lista o cardápio.
+- /api/produtos lista o cardápio. Com incluirIndisponiveis=true, traz também os produtos sem preço à venda.
 - /api/pedidos cria, lista, consulta, muda o status e cancela pedidos. O fluxo é NaFila, EmPreparo, Pronto e Entregue.
 - /api/indicadores traz os números do dia e os totais.
 
 - /api/auth/sessao, /api/auth/login e /api/auth/logout cuidam do acesso.
 
-São públicos somente o cardápio, a verificação de saúde, a sessão e o login. O restante exige administrador.
+São públicos somente a página e os dados do cardápio, a verificação de saúde, a sessão e o login. O restante exige administrador.
 Envios (POST e PATCH) exigem o cabeçalho X-CSRF-TOKEN, com o valor obtido em /api/auth/sessao.
 A API só aceita acesso da própria máquina.
 
@@ -71,11 +80,17 @@ Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servid
 - frontend/api.js faz a comunicação com a API.
 - frontend/app.js desenha o quadro, atualiza os dados e envia as mudanças.
 - frontend/login.html e frontend/login.js formam a tela de login.
+- frontend/cardapio/ contém a página do cliente, com HTML, CSS, JavaScript, imagens e fonte próprios.
 - backend/DoForno.Api contém a API em C# com ASP.NET Core e Entity Framework Core.
 - backend/DoForno.Tests contém os testes automatizados.
 - backend/scripts contém os scripts de configuração do banco.
 
+## Créditos
+- Fotos do cardápio, do Wikimedia Commons: Jared Tarbell (CC BY 2.0), Missvain (CC BY 4.0) e Aiyanakk (CC BY-SA 4.0). Os links estão no rodapé da página.
+- Fonte Gelasio, sob a SIL Open Font License. A licença está em frontend/cardapio/fontes/OFL.txt.
+
 ## Limites
+O cardápio é só para consulta: não há carrinho, pagamento nem pedido pelo cliente.
 Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. As promoções ainda não são aplicadas aos pedidos. Não há troca de senha pelo painel.
 Os pedidos do protótipo antigo, salvos no navegador, não são usados nem apagados.
 
