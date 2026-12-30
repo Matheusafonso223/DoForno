@@ -18,10 +18,20 @@ coverage*.xml
 appsettings.Local.json
 appsettings.*.Local.json
 secrets.json
+appsettings.Production.json
+appsettings.Staging.json
 *.pfx
+*.pem
+*.key
+*.pubxml
+
+# Chaves que cifram os cookies (Data Protection)
+key-*.xml
 
 # Cópias locais do banco
 *.dump
+*.sql
+!backend/scripts/*.sql
 *.sql.gz
 
 # Editores
