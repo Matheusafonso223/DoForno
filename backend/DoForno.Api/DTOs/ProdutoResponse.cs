@@ -15,4 +15,8 @@ public record ProdutoResponse(
 public record CategoriaResponse(int Id, string Nome);
 
 /// <summary>Preço do produto em um tamanho, em reais.</summary>
-public record PrecoResponse(int TamanhoId, string Tamanho, int Fatias, decimal Valor);
+/// <param name="Valor">O que o cliente paga agora, já com a promoção, se houver.</param>
+/// <param name="ValorOriginal">Preço sem desconto. Só existe quando há promoção.</param>
+/// <param name="Promocao">Nome da promoção aplicada.</param>
+public record PrecoResponse(
+    int TamanhoId, string Tamanho, int Fatias, decimal Valor, decimal? ValorOriginal, string? Promocao);

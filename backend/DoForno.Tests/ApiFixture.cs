@@ -50,7 +50,8 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddDbContext<AppDbContext>(opcoes =>
             {
                 if (_servidorMySql is null)
-                    opcoes.UseSqlite($"Data Source={ArquivoSqlite};Pooling=False");
+                    opcoes.UseSqlite($"Data Source={ArquivoSqlite};Pooling=False")
+                        .ReplaceService<IModelCustomizer, ModeloParaSqlite>();
                 else
                     opcoes.UseMySQL(new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(_servidorMySql)
                     {
@@ -125,6 +126,19 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await db.ProdutoPrecos.Where(p => p.ProdutoId == 1)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Valor, 40m));
     });
+}
+
+/// <summary>
+/// O SQLite guarda decimal como texto e, por isso, entende que 20 é maior que 100. Retira somente a
+/// restrição afetada; no MySQL ela é testada como está.
+/// </summary>
+public class ModeloParaSqlite(ModelCustomizerDependencies dependencias) : RelationalModelCustomizer(dependencias)
+{
+    public override void Customize(ModelBuilder modelBuilder, DbContext context)
+    {
+        base.Customize(modelBuilder, context);
+        modelBuilder.Entity<DoForno.Api.Models.Promocao>().Metadata.RemoveCheckConstraint("CK_promocoes_Desconto");
+    }
 }
 
 public class RelogioDeTeste : TimeProvider

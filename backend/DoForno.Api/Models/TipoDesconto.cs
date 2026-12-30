@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace DoForno.Api.Models;
 
+[JsonConverter(typeof(JsonStringEnumConverter<TipoDesconto>))]
 public enum TipoDesconto
 {
     /// <summary>Desconto em porcentagem. Exemplo: 10 significa 10%.</summary>

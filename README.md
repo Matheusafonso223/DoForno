@@ -18,6 +18,14 @@ Abra http://localhost:5169/cardapio. A página é pública, não exige login e m
 - Produto fora do cardápio: um produto desativado não aparece.
 - Descrição e ingredientes: aparecem quando cadastrados no banco. Sem ingredientes, a página orienta a consultar a equipe.
 
+## Promoções
+No painel, abra Promoções para cadastrar, editar, ativar e desativar. O desconto pode ser em porcentagem ou em reais, com início e término no horário de Brasília.
+
+- O preço é calculado em um único lugar, CalculadoraDePrecos. O cardápio, o Xau e os pedidos usam esse resultado.
+- Se uma pizza estiver em mais de uma promoção, vale o maior desconto. Elas não se somam.
+- Descontos que zeram o preço são recusados. Se o preço da pizza baixar depois, o desconto que não servir mais é ignorado.
+- O pedido guarda o preço do momento da criação. Mudar ou encerrar uma promoção não altera pedidos feitos.
+
 ## Xau, o assistente virtual
 No cardápio, clique no mascote no canto inferior direito. O Xau recomenda pizzas pelo gosto, pelas restrições e pelo orçamento, e informa preços, ingredientes e promoções. Exemplo: "quero frango sem cebola por até 50 reais".
 
@@ -28,7 +36,7 @@ No cardápio, clique no mascote no canto inferior direito. O Xau recomenda pizza
 - O limite é de 30 mensagens por minuto por endereço (configuração Assistente:MensagensPorMinuto).
 
 Como uma mensagem é respondida, em backend/DoForno.Api/Services/Assistente:
-1. LeitorDeCardapio reúne produtos, ingredientes e promoções ativas.
+1. LeitorDeCardapio reúne produtos, preços já com promoção e ingredientes.
 2. IInterpretador transforma o texto em intenção e preferências. Hoje é o InterpretadorPorRegras; uma IA pode entrar aqui no futuro, sem mudar o restante.
 3. Recomendador escolhe as pizzas.
 4. Redator escreve a resposta.
@@ -39,7 +47,8 @@ Os ingredientes e as descrições cadastrados pela migration IngredientesDemonst
 - /api/health mostra se a API está no ar.
 - /openapi/v1.json traz a documentação OpenAPI.
 - /api/painel traz os pedidos e os números do painel em uma resposta.
-- /api/produtos lista o cardápio. Com incluirIndisponiveis=true, traz também os produtos sem preço à venda.
+- /api/produtos lista o cardápio. O campo valor já inclui a promoção; valorOriginal traz o preço sem desconto. Com incluirIndisponiveis=true, traz também os produtos sem preço à venda.
+- /api/promocoes lista, cadastra, edita, ativa e desativa promoções. Exige administrador.
 - /api/assistente/mensagem (POST) conversa com o Xau. Devolva o campo contexto da resposta anterior em cada mensagem.
 - /api/pedidos cria, lista, consulta, muda o status e cancela pedidos. O fluxo é NaFila, EmPreparo, Pronto e Entregue.
 - /api/indicadores traz os números do dia e os totais.
@@ -47,7 +56,7 @@ Os ingredientes e as descrições cadastrados pela migration IngredientesDemonst
 - /api/auth/sessao, /api/auth/login e /api/auth/logout cuidam do acesso.
 
 São públicos somente a página e os dados do cardápio, o Xau, a verificação de saúde, a sessão e o login. O restante exige administrador.
-Envios (POST e PATCH) exigem o cabeçalho X-CSRF-TOKEN, com o valor obtido em /api/auth/sessao. A exceção é o Xau, que não usa a sessão nem altera dados.
+Envios (POST, PUT e PATCH) exigem o cabeçalho X-CSRF-TOKEN, com o valor obtido em /api/auth/sessao. A exceção é o Xau, que não usa a sessão nem altera dados.
 A API só aceita acesso da própria máquina.
 
 ## Como configurar o banco
@@ -96,20 +105,23 @@ Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servid
 - frontend/style.css usa CSS Grid para exibir três colunas no computador e uma no celular.
 - frontend/api.js faz a comunicação com a API.
 - frontend/app.js desenha o quadro, atualiza os dados e envia as mudanças.
+- frontend/promocoes.html e frontend/promocoes.js formam a página de promoções.
+- frontend/comum.js traz as funções usadas em todas as páginas do painel.
 - frontend/login.html e frontend/login.js formam a tela de login.
 - frontend/cardapio/ contém a página do cliente, com HTML, CSS, JavaScript, imagens e fonte próprios. O Xau fica em xau.js e xau.css.
 - frontend/assets/xau.png é o mascote original. O cardápio usa uma versão leve, em frontend/cardapio/img/xau-rosto.webp.
+- frontend/assets/pizzas/ guarda as fotos originais das pizzas. O cardápio usa cópias em quatro tamanhos, em frontend/cardapio/img/pizzas/.
 - backend/DoForno.Api contém a API em C# com ASP.NET Core e Entity Framework Core.
 - backend/DoForno.Tests contém os testes automatizados.
 - backend/scripts contém os scripts de configuração do banco.
 
 ## Créditos
-- Fotos do cardápio, do Wikimedia Commons: Jared Tarbell (CC BY 2.0), Missvain (CC BY 4.0) e Aiyanakk (CC BY-SA 4.0). Os links estão no rodapé da página.
+- Foto do banner, do Wikimedia Commons: Jared Tarbell (CC BY 2.0). O link está no rodapé da página.
 - Fonte Gelasio, sob a SIL Open Font License. A licença está em frontend/cardapio/fontes/OFL.txt.
 
 ## Limites
 O cardápio é só para consulta: não há carrinho, pagamento nem pedido pelo cliente.
-Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. As promoções são informadas pelo Xau, mas ainda não aparecem na página do cardápio nem são aplicadas aos pedidos do painel. Não há troca de senha pelo painel.
+Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. Não há troca de senha pelo painel.
 Os pedidos do protótipo antigo, salvos no navegador, não são usados nem apagados.
 
 ## Próxima melhoria

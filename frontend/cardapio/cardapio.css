@@ -295,6 +295,38 @@ button {
   font-size: 12px;
   font-weight: 500;
 }
+.preco s,
+.tamanhos s {
+  color: var(--suave);
+  font-size: 0.72em;
+  font-weight: 400;
+}
+/* Em cartões estreitos, os dois preços não cabem ao lado do botão. */
+.card-pe {
+  flex-wrap: wrap;
+}
+.card-pe .preco s {
+  display: block;
+  line-height: 1.2;
+}
+.destaque .preco s {
+  color: #e6e1d3;
+}
+.selo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--vermelho);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tamanhos .promocao {
+  color: var(--vermelho);
+  font-weight: 600;
+}
 .indisponivel {
   color: #8a2710;
   font-weight: 600;
@@ -756,6 +788,12 @@ button {
   }
   .card .preco {
     font-size: 19px;
+  }
+  .card .selo {
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    font-size: 13px;
   }
   .osso-card {
     height: 148px;

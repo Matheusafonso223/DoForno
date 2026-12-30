@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DoForno • Pedidos</title>
 <link rel="stylesheet" href="style.css">
-<header><strong>◒ DoForno</strong><div class="sessao"><span>PIZZARIA &nbsp; / &nbsp; COZINHA</span><button id="sair">Sair</button></div></header>
+<header><strong>◒ DoForno</strong><div class="sessao"><span>PIZZARIA &nbsp; / &nbsp; COZINHA</span><nav aria-label="Painel"><a href="/" aria-current="page">Pedidos</a><a href="/promocoes.html">Promoções</a></nav><button id="sair">Sair</button></div></header>
 <main>
 <div class="row"><h1>Pedidos</h1><button id="novo">＋ Novo pedido</button></div>
 <p id="conexao" role="alert" hidden></p>
@@ -41,6 +41,7 @@
 <fieldset id="campos">
 <label>Identificação<input name="nome" placeholder="Ex. Mesa 8" required maxlength="35" pattern=".*\S.*"></label>
 <label>Pizza<select name="pizza" id="pizza"></select></label>
+<p id="precoPizza" class="preco-pizza" aria-live="polite" hidden></p>
 <label>Quantidade<input name="qtd" type="number" min="1" max="20" required value="1"></label>
 <label>Observação<input name="obs" maxlength="90" placeholder="Ex. Sem cebola"></label>
 </fieldset>
@@ -55,5 +56,6 @@
 </dialog>
 <div id="avisos" role="status" aria-live="polite"></div>
 <script src="api.js"></script>
+<script src="comum.js"></script>
 <script src="app.js"></script>
 </html>

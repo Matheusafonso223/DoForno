@@ -61,6 +61,11 @@ const api = {
   sair: () => requisitar('POST', 'auth/logout'),
   painel: () => requisitar('GET', 'painel'),
   produtos: () => requisitar('GET', 'produtos'),
+  produtosComIndisponiveis: () => requisitar('GET', 'produtos?incluirIndisponiveis=true'),
+  promocoes: () => requisitar('GET', 'promocoes'),
+  criarPromocao: dados => requisitar('POST', 'promocoes', dados),
+  editarPromocao: (id, dados) => requisitar('PUT', 'promocoes/' + id, dados),
+  ativarPromocao: (id, ativa) => requisitar('PATCH', 'promocoes/' + id + '/ativa', {ativa}),
   criarPedido: (pedido, chave) =>
     requisitar('POST', 'pedidos', pedido, {'Idempotency-Key': chave}),
   mudarStatus: (id, statusAtual, novoStatus) =>

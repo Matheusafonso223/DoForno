@@ -1,11 +1,14 @@
 using DoForno.Api.Data;
 using DoForno.Api.DTOs;
+using DoForno.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DoForno.Api.Services;
 
-/// <summary>Regras de consulta do cardápio.</summary>
-public class ProdutoService(AppDbContext db)
+/// <summary>
+/// Regras de consulta do cardápio. É a fonte dos preços para a página, o Xau e os pedidos.
+/// </summary>
+public class ProdutoService(AppDbContext db, PromocaoService promocoes)
 {
     /// <summary>
     /// Lista o que pode ser vendido: produto e categoria ativos,
@@ -28,7 +31,7 @@ public class ProdutoService(AppDbContext db)
         }
 
         // O Select busca no banco somente as colunas usadas na resposta.
-        return await consulta
+        var produtos = await consulta
             .OrderBy(p => p.Categoria!.Ordem)
             .ThenBy(p => p.Nome)
             .Select(p => new ProdutoResponse(
@@ -40,10 +43,19 @@ public class ProdutoService(AppDbContext db)
                     .Where(preco => preco.Tamanho!.Ativo)
                     .OrderBy(preco => preco.Tamanho!.Ordem)
                     .Select(preco => new PrecoResponse(
-                        preco.TamanhoId, preco.Tamanho!.Nome, preco.Tamanho.Fatias, preco.Valor))
+                        preco.TamanhoId, preco.Tamanho!.Nome, preco.Tamanho.Fatias, preco.Valor, null, null))
                     .ToList(),
                 p.Ingredientes.OrderBy(i => i.Nome).Select(i => i.Nome).ToList()))
             .AsSplitQuery() // Preços e ingredientes em consultas separadas, sem multiplicar linhas.
             .ToListAsync(cancellationToken);
+
+        var ativas = await promocoes.ListarAtivasAsync(cancellationToken);
+        return [.. produtos.Select(p => p with { Precos = [.. p.Precos.Select(preco => ComPromocao(p.Id, preco, ativas))] })];
+    }
+
+    private static PrecoResponse ComPromocao(int produtoId, PrecoResponse preco, IReadOnlyList<Promocao> ativas)
+    {
+        var calculado = CalculadoraDePrecos.Calcular(produtoId, preco.Valor, ativas);
+        return preco with { Valor = calculado.Valor, ValorOriginal = calculado.Original, Promocao = calculado.Promocao };
     }
 }

@@ -52,40 +52,24 @@ public class Pizza
         evitados.All(termo => Ingredientes.Count > 0 && !Leva(termo));
 }
 
-/// <summary>Reúne produtos, ingredientes e promoções usando os serviços que já existem.</summary>
-public class LeitorDeCardapio(ProdutoService produtos, PromocaoService promocoes, AppDbContext db)
+/// <summary>Reúne produtos, preços e ingredientes usando os serviços que já existem.</summary>
+public class LeitorDeCardapio(ProdutoService produtos, AppDbContext db)
 {
     public async Task<IReadOnlyList<Pizza>> LerAsync(CancellationToken cancellationToken)
     {
         var lista = await produtos.ListarAsync(null, incluirIndisponiveis: true, cancellationToken);
-        var ativas = await promocoes.ListarAtivasAsync(cancellationToken);
         var ingredientes = await db.Ingredientes.AsNoTracking().ToDictionaryAsync(i => i.Nome, cancellationToken);
 
         return [.. lista.Select(produto => new Pizza(
             produto,
             [.. produto.Ingredientes.Where(ingredientes.ContainsKey).Select(nome => ingredientes[nome])],
-            Ofertar(produto, ativas)))];
+            Ofertar(produto)))];
     }
 
-    // O menor preço entre os tamanhos, com a melhor promoção. Promoções não se somam.
-    private static PizzaSugerida? Ofertar(ProdutoResponse produto, IReadOnlyList<Models.Promocao> ativas)
-    {
-        var doProduto = ativas.Where(p => p.Produtos.Any(x => x.Id == produto.Id)).ToList();
-        return produto.Precos
-            .Select(preco =>
-            {
-                var melhor = doProduto
-                    .Select(p => (p.Nome, Valor: PromocaoService.Aplicar(p, preco.Valor)))
-                    .Where(p => p.Valor < preco.Valor)
-                    .OrderBy(p => p.Valor)
-                    .FirstOrDefault();
-                return new PizzaSugerida(
-                    produto.Id, produto.Nome, produto.Descricao,
-                    melhor.Valor ?? preco.Valor,
-                    melhor.Valor is null ? null : preco.Valor,
-                    melhor.Nome,
-                    preco.Tamanho, preco.Fatias, produto.Precos.Count > 1);
-            })
-            .MinBy(oferta => oferta.Preco);
-    }
+    // O tamanho de menor preço. O valor já vem com a promoção, calculado para todo o sistema.
+    private static PizzaSugerida? Ofertar(ProdutoResponse produto) =>
+        produto.Precos.MinBy(p => p.Valor) is not { } menor ? null
+            : new PizzaSugerida(
+                produto.Id, produto.Nome, produto.Descricao, menor.Valor, menor.ValorOriginal, menor.Promocao,
+                menor.Tamanho, menor.Fatias, produto.Precos.Count > 1);
 }

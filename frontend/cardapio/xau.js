@@ -61,7 +61,7 @@ const xau = (() => {
     texto.append(criar('h3', '', pizza.nome))
     if (pizza.promocao) texto.append(criar('p', 'xau-promocao', pizza.promocao))
     texto.append(criar('p', 'resumo', pizza.descricao ?? pizza.tamanho + ', ' + fatias(pizza.fatias)), pe)
-    card.append(imagem(pizza, '96px'), texto)
+    card.append(imagem(pizza, '240px'), texto)
     return card
   }
 

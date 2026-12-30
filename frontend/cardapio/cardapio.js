@@ -23,11 +23,19 @@ const disponivel = produto => produto.precos.length > 0
 
 function preco(produto) {
   if (!disponivel(produto)) return criar('p', 'indisponivel', 'Indisponível no momento')
-  const menor = Math.min(...produto.precos.map(p => p.valor))
+  const menor = produto.precos.reduce((a, b) => b.valor < a.valor ? b : a)
   const elemento = criar('p', 'preco')
   if (produto.precos.length > 1) elemento.append(criar('small', '', 'a partir de '))
-  elemento.append(dinheiro(menor))
+  elemento.append(...valores(menor))
   return elemento
+}
+
+// O preço atual e, em promoção, o original riscado. O desconto é calculado pela API.
+function valores({valor, valorOriginal}) {
+  if (!valorOriginal) return [dinheiro(valor)]
+  const original = criar('s', '', dinheiro(valorOriginal))
+  original.setAttribute('aria-label', 'de ' + dinheiro(valorOriginal))
+  return [original, ' ' + dinheiro(valor)]
 }
 
 // Sem descrição cadastrada, mostra só o que a API informa: tamanhos e fatias.
@@ -36,11 +44,12 @@ function resumo(produto) {
   return produto.precos.map(p => p.tamanho + ', ' + fatias(p.fatias)).join(' • ')
 }
 
+// "tamanhos" é a largura que a foto ocupa, contando a parte cortada pela moldura.
 function imagem(produto, tamanhos) {
   const foto = fotos[simplificar(produto.nome)]
   const elemento = document.createElement('img')
-  elemento.width = 1000
-  elemento.height = 750
+  elemento.width = 1448
+  elemento.height = 1086
   elemento.loading = 'lazy'
   elemento.decoding = 'async'
   const usarIlustracao = () => {
@@ -53,12 +62,12 @@ function imagem(produto, tamanhos) {
     usarIlustracao()
     return elemento
   }
-  const base = '/cardapio/img/' + foto.arquivo
+  const base = '/cardapio/img/pizzas/' + foto.arquivo
   elemento.onerror = usarIlustracao
   elemento.alt = foto.descricao
   elemento.sizes = tamanhos
-  elemento.srcset = base + '-480.webp 480w, ' + base + '.webp 1000w'
-  elemento.src = base + '.webp'
+  elemento.srcset = [480, 720, 960, 1448].map(largura => base + '-' + largura + '.webp ' + largura + 'w').join(', ')
+  elemento.src = base + '-960.webp'
   return elemento
 }
 
@@ -66,6 +75,7 @@ function cartao(produto, tipo, tamanhos) {
   const card = criar('article', tipo + (disponivel(produto) ? '' : ' esgotado'))
   const moldura = criar('div', 'moldura')
   moldura.append(imagem(produto, tamanhos))
+  if (produto.precos.some(p => p.promocao)) moldura.append(criar('span', 'selo', 'Promoção'))
   const texto = criar('div', 'card-texto')
   const botao = criar('button', 'ver', 'Ver detalhes')
   botao.type = 'button'
@@ -85,7 +95,7 @@ function desenharDestaques() {
     .map(nome => produtos.find(p => simplificar(p.nome) === nome))
     .filter(produto => produto && disponivel(produto))
   $('#listaDestaques').replaceChildren(...escolhidos.map(p =>
-    cartao(p, 'destaque', '(max-width: 760px) 85vw, 580px')))
+    cartao(p, 'destaque', '(max-width: 760px) 122vw, 640px')))
   $('#listaDestaques').setAttribute('aria-busy', 'false')
   $('#destaques').hidden = $('#linkDestaques').hidden = !escolhidos.length
 }
@@ -116,7 +126,7 @@ function desenharGrade() {
 
   $('#grade').replaceChildren(...encontrados.map(produto => {
     const item = criar('li')
-    item.append(cartao(produto, 'card', '(max-width: 760px) 130px, 300px'))
+    item.append(cartao(produto, 'card', '(max-width: 760px) 270px, 380px'))
     return item
   }))
   $('#grade').setAttribute('aria-busy', 'false')
@@ -163,7 +173,7 @@ function mostrarDetalhes() {
   const produto = produtos.find(p => p.id === id)
   janela.classList.toggle('esgotado', !!produto && !disponivel(produto))
   if (produto) {
-    $('#detalhesFoto').replaceChildren(imagem(produto, '(max-width: 760px) 100vw, 480px'))
+    $('#detalhesFoto').replaceChildren(imagem(produto, '(max-width: 760px) max(100vw, 51vh), 910px'))
     $('#detalhesCategoria').textContent = produto.categoria.nome
     $('#detalhesNome').textContent = produto.nome
     $('#detalhesDescricao').textContent = produto.descricao ?? ''
@@ -171,7 +181,10 @@ function mostrarDetalhes() {
       const linha = criar('li')
       const nome = criar('span', '', p.tamanho)
       nome.append(criar('small', '', fatias(p.fatias)))
-      linha.append(nome, criar('strong', '', dinheiro(p.valor)))
+      if (p.promocao) nome.append(criar('small', 'promocao', p.promocao))
+      const valor = criar('strong')
+      valor.append(...valores(p))
+      linha.append(nome, valor)
       return linha
     }) : [criar('li', 'indisponivel', 'Indisponível no momento')]))
     $('#detalhesIngredientes').textContent = produto.ingredientes.length
@@ -242,6 +255,9 @@ $('#fecharDetalhes').onclick = () => $('#detalhes').close()
 $('#detalhes').onclick = evento => { if (evento.target === $('#detalhes')) $('#detalhes').close() }
 $('#detalhes').onclose = limparEndereco
 addEventListener('popstate', () => { if (produtos.length) mostrarDetalhes() })
+
+// Uma promoção pode começar ou terminar com a página aberta. Só redesenha se algo mudou.
+setInterval(() => { if (!document.hidden && produtos.length) carregar() }, 60000)
 
 // Quem volta à aba depois de um minuto vê preços e disponibilidade atuais.
 document.addEventListener('visibilitychange', () => {

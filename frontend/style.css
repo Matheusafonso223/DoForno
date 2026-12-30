@@ -372,3 +372,158 @@ summary:focus-visible {
         display: none;
     }
 }
+
+/* Promoções */
+.sessao nav {
+    display: flex;
+    gap: 4px;
+}
+
+.sessao nav a {
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sessao nav a:hover,
+.sessao nav a[aria-current] {
+    background: #ffffff1f;
+}
+
+.sessao nav a:focus-visible {
+    outline: 3px solid #eab308;
+}
+
+s {
+    color: #596259;
+    font-weight: 400;
+}
+
+.preco-pizza {
+    margin: -8px 0 16px;
+}
+
+.preco-pizza b,
+.promocao li b {
+    color: #15803d;
+}
+
+.promocoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.promocao {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.promocao p {
+    margin: 2px 0;
+}
+
+.promocao ul {
+    flex: 1;
+    margin: 14px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid #eeeeee;
+    list-style: none;
+}
+
+.promocao li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.situacao {
+    width: fit-content;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #efe9df;
+    color: #4b5249;
+    letter-spacing: 0;
+    font-size: 13px;
+}
+
+.situacao.vigente {
+    background: #deebdf;
+    color: #14532d;
+}
+
+.situacao.agendada {
+    background: #f9e8c7;
+    color: #5c4300;
+}
+
+.largo {
+    width: min(540px, 95%);
+}
+
+.lado-a-lado {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+}
+
+.lado-a-lado > label {
+    min-width: 0;
+}
+
+.dica {
+    margin: -8px 0 16px;
+    font-size: 14px;
+}
+
+.produtos legend {
+    padding: 0;
+    margin-bottom: 6px;
+}
+
+.produtos {
+    margin-bottom: 16px;
+}
+
+.marcar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+}
+
+.marcar input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #193d32;
+}
+
+@media (max-width: 480px) {
+    .sessao {
+        gap: 6px;
+    }
+
+    .sessao nav a {
+        padding: 8px;
+    }
+
+    .lado-a-lado {
+        grid-template-columns: 1fr;
+    }
+
+    .sessao nav ~ button {
+        padding: 8px 10px;
+    }
+
+    header:has(nav) {
+        flex-wrap: wrap;
+    }
+}

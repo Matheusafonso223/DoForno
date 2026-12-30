@@ -1,4 +1,3 @@
-const $ = seletor => document.querySelector(seletor)
 const etapas = [
   {status: 'NaFila', nome: 'Na fila', acao: 'Iniciar preparo'},
   {status: 'EmPreparo', nome: 'Em preparo', acao: 'Marcar como pronto'},
@@ -13,24 +12,6 @@ const intervalo = 5000
 let painel = null            // Última resposta de GET /api/painel.
 let atualizadoEm = null
 const ocupados = new Set()   // Pedidos com uma mudança sendo enviada.
-
-function criar(tag, texto = '') {
-  const elemento = document.createElement(tag)
-  elemento.textContent = texto
-  return elemento
-}
-
-function dinheiro(valor) {
-  return valor.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})
-}
-
-function avisar(texto, tipo = 'sucesso') {
-  const aviso = criar('p', texto)
-  aviso.className = 'aviso ' + tipo
-  $('#avisos').append(aviso)
-  if ($('#avisos').children.length > 3) $('#avisos').firstChild.remove()
-  setTimeout(() => aviso.remove(), tipo === 'sucesso' ? 4000 : 8000)
-}
 
 /* Quadro */
 
@@ -207,6 +188,7 @@ function confirmarCancelamento(pedido) {
 const chaveTentativa = 'doforno-tentativa'
 let tentativa = JSON.parse(sessionStorage.getItem(chaveTentativa))
 let enviando = false
+let precos = new Map()   // Preço de cada opção da lista de pizzas.
 
 function guardarTentativa(nova) {
   tentativa = nova
@@ -229,6 +211,15 @@ function prepararFormulario() {
   $('#voltar').textContent = pendente && !enviando ? 'Descartar' : 'Cancelar'
 }
 
+// A lista não permite texto riscado; o preço com desconto aparece logo abaixo dela.
+function mostrarPreco() {
+  const preco = precos.get($('#pizza').value)
+  $('#precoPizza').hidden = !preco?.promocao
+  if (preco?.promocao) {
+    $('#precoPizza').replaceChildren(preco.promocao + ': ', precoComDesconto(preco.valor, preco.valorOriginal))
+  }
+}
+
 async function carregarProdutos() {
   const lista = $('#pizza')
   const escolhida = lista.value
@@ -236,11 +227,14 @@ async function carregarProdutos() {
   try {
     const produtos = await api.produtos()
     if (tentativa) return
+    precos = new Map(produtos.flatMap(produto =>
+      produto.precos.map(preco => [produto.id + '-' + preco.tamanhoId, preco])))
     const opcoes = produtos.flatMap(produto => produto.precos.map(preco => new Option(
       produto.nome + ' (' + preco.tamanho + ') • ' + dinheiro(preco.valor),
       produto.id + '-' + preco.tamanhoId)))
     lista.replaceChildren(...opcoes)
     if (opcoes.some(opcao => opcao.value === escolhida)) lista.value = escolhida
+    mostrarPreco()
     if (!opcoes.length) erroNoFormulario('Nenhuma pizza disponível no cardápio.')
   } catch (erro) {
     if (tentativa) return
@@ -260,6 +254,7 @@ function abrirFormulario() {
     $('#pizza').replaceChildren(new Option(pizza, ''))
     erroNoFormulario('O último envio não foi confirmado. Tente de novo: o pedido não será duplicado.')
   }
+  mostrarPreco()
   prepararFormulario()
   $('#dialogoPedido').showModal()
   if (!tentativa) carregarProdutos()
@@ -274,6 +269,7 @@ async function enviarPedido(evento) {
     guardarTentativa({
       chave: crypto.randomUUID(),
       pizza: $('#pizza').selectedOptions[0].textContent,
+      valorEsperado: precos.get(dados.pizza).valor * Number(dados.qtd),
       pedido: {
         identificacao: dados.nome,
         observacao: dados.obs || null,
@@ -287,10 +283,16 @@ async function enviarPedido(evento) {
   mudancas++
   try {
     const pedido = await api.criarPedido(tentativa.pedido, tentativa.chave)
+    const {valorEsperado} = tentativa
     guardarTentativa(null)
     $('#formPedido').reset()
     $('#dialogoPedido').close()
     avisar('Pedido #' + pedido.id + ' adicionado.')
+    // A promoção pode começar ou terminar com o formulário aberto. Vale o preço da API.
+    if (valorEsperado !== undefined && Math.abs(pedido.valorTotal - valorEsperado) > 0.001) {
+      avisar('O preço mudou enquanto o formulário estava aberto. O pedido #' + pedido.id +
+        ' ficou em ' + dinheiro(pedido.valorTotal) + '. Avise o cliente.', 'conflito')
+    }
   } catch (erro) {
     if (erro.semConfirmacao) {
       erroNoFormulario(erro.message + ' Não sabemos se o pedido foi registrado. ' +
@@ -341,6 +343,7 @@ async function sair() {
 $('#sair').onclick = sair
 $('#novo').onclick = abrirFormulario
 $('#voltar').onclick = voltarDoFormulario
+$('#pizza').onchange = mostrarPreco
 $('#formPedido').onsubmit = enviarPedido
 $('#dialogoPedido').oncancel = evento => { if (enviando) evento.preventDefault() }
 $('#manterPedido').onclick = () => $('#dialogoCancelar').close()

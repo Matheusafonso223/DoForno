@@ -19,6 +19,7 @@ builder.Services.AddOpenApi(opcoes =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddScoped<PromocaoService>();
 builder.Services.AddScoped<ProdutoService>();
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<IndicadorService>();
@@ -26,7 +27,6 @@ builder.Services.AddScoped<PainelService>();
 builder.Services.AddScoped<AuthService>();
 
 // Xau, o assistente do cardápio. Uma futura IA entra trocando o IInterpretador.
-builder.Services.AddScoped<PromocaoService>();
 builder.Services.AddScoped<LeitorDeCardapio>();
 builder.Services.AddSingleton<IInterpretador, InterpretadorPorRegras>();
 builder.Services.AddSingleton(Random.Shared);

@@ -15,7 +15,7 @@ public class IndicadorService(AppDbContext db, TimeProvider relogio)
             .Select(g => new { Status = g.Key, Quantidade = g.Count(), Valor = g.Sum(p => p.ValorTotal) })
             .ToDictionaryAsync(g => g.Status, cancellationToken);
 
-        var (inicioUtc, fimUtc) = DiaDeBrasilia.Hoje(relogio);
+        var (inicioUtc, fimUtc) = HorarioDeBrasilia.Hoje(relogio);
         var entreguesHoje = db.Pedidos.Where(p => p.Status == StatusPedido.Entregue
             && p.EntregueEmUtc >= inicioUtc && p.EntregueEmUtc < fimUtc);
 

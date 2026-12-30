@@ -10,7 +10,7 @@ public class PainelService(AppDbContext db, TimeProvider relogio)
 {
     public async Task<PainelResponse> ObterAsync(CancellationToken cancellationToken)
     {
-        var (inicioUtc, fimUtc) = DiaDeBrasilia.Hoje(relogio);
+        var (inicioUtc, fimUtc) = HorarioDeBrasilia.Hoje(relogio);
 
         // Pedidos em andamento, de qualquer dia, e os entregues hoje.
         var pedidos = await db.Pedidos.AsNoTracking()

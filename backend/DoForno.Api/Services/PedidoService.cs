@@ -10,7 +10,7 @@ using MySql.Data.MySqlClient;
 namespace DoForno.Api.Services;
 
 /// <summary>Criação, consulta e mudança de status dos pedidos.</summary>
-public class PedidoService(AppDbContext db, TimeProvider relogio)
+public class PedidoService(AppDbContext db, ProdutoService produtos, TimeProvider relogio)
 {
     /// <summary>
     /// Cria o pedido ou, se a chave já foi usada com o mesmo conteúdo, devolve o existente.
@@ -134,18 +134,15 @@ public class PedidoService(AppDbContext db, TimeProvider relogio)
     private async Task<List<ItemPedido>> MontarItensAsync(
         List<ItemPedidoRequest> itens, CancellationToken cancellationToken)
     {
-        var produtoIds = itens.Select(i => i.ProdutoId).Distinct().ToList();
-
-        // Mesmas condições do cardápio: só entra no pedido o que está à venda.
-        var precos = await db.ProdutoPrecos.AsNoTracking()
-            .Where(p => produtoIds.Contains(p.ProdutoId)
-                && p.Produto!.Ativo && p.Produto.Categoria!.Ativa && p.Tamanho!.Ativo)
-            .Select(p => new { p.ProdutoId, p.TamanhoId, p.Valor, Produto = p.Produto!.Nome, Tamanho = p.Tamanho!.Nome })
-            .ToDictionaryAsync(p => (p.ProdutoId, p.TamanhoId), cancellationToken);
+        // O próprio cardápio: só entra no pedido o que está à venda, pelo preço que o cliente vê.
+        var cardapio = await produtos.ListarAsync(null, incluirIndisponiveis: false, cancellationToken);
+        var precos = cardapio
+            .SelectMany(p => p.Precos.Select(preco => (Produto: p, Preco: preco)))
+            .ToDictionary(x => (x.Produto.Id, x.Preco.TamanhoId));
 
         return itens.Select(item =>
         {
-            if (!precos.TryGetValue((item.ProdutoId, item.TamanhoId), out var preco))
+            if (!precos.TryGetValue((item.ProdutoId, item.TamanhoId), out var escolhido))
                 throw new RegraDeNegocioException(
                     $"O produto {item.ProdutoId} não está disponível no tamanho {item.TamanhoId}.");
 
@@ -153,10 +150,10 @@ public class PedidoService(AppDbContext db, TimeProvider relogio)
             {
                 ProdutoId = item.ProdutoId,
                 TamanhoId = item.TamanhoId,
-                NomeProduto = preco.Produto,
-                NomeTamanho = preco.Tamanho,
+                NomeProduto = escolhido.Produto.Nome,
+                NomeTamanho = escolhido.Preco.Tamanho,
                 Quantidade = item.Quantidade,
-                PrecoUnitario = preco.Valor
+                PrecoUnitario = escolhido.Preco.Valor // Com a promoção do momento. Depois disso, não muda.
             };
         }).ToList();
     }
