@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#193d32">
 <link rel="preload" href="/cardapio/fontes/gelasio.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/cardapio/cardapio.css">
+<link rel="stylesheet" href="/cardapio/xau.css">
 </head>
 <body>
 <a class="pular" href="#cardapio">Ir para o cardápio</a>
@@ -117,14 +118,41 @@
     <ul class="tamanhos" id="detalhesPrecos"></ul>
     <h3>Ingredientes</h3>
     <p id="detalhesIngredientes"></p>
+    <p class="alergenos" id="detalhesAlergenos">Tem alergia ou restrição alimentar? Confirme com a nossa equipe antes de pedir.</p>
   </div>
 </dialog>
 
-<!-- Espaço reservado para o futuro assistente virtual. O CSS já define a posição no canto
-     inferior direito. Para ativar, retire o atributo hidden e coloque o componente aqui dentro. -->
-<aside class="assistente" id="assistente" aria-label="Assistente virtual" hidden></aside>
+<!-- Xau, o assistente virtual. Aparece quando xau.js termina de carregar. -->
+<aside class="assistente" id="assistente" aria-label="Assistente virtual" hidden>
+  <section class="xau-janela" id="xauJanela" role="dialog" aria-labelledby="xauNome" tabindex="-1" hidden>
+    <header class="xau-topo">
+      <img src="/cardapio/img/xau-rosto.webp" width="160" height="160" alt="">
+      <div>
+        <h2 id="xauNome">Xau</h2>
+        <p>Assistente virtual</p>
+      </div>
+      <button type="button" id="xauFechar" aria-label="Fechar conversa">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </header>
+    <ul class="xau-mensagens" id="xauMensagens" role="log" aria-label="Conversa com o Xau" tabindex="0"></ul>
+    <div class="xau-sugestoes" id="xauSugestoes" role="group" aria-label="Sugestões"></div>
+    <form class="xau-form" id="xauForm">
+      <label class="oculto" for="xauTexto">Mensagem para o Xau</label>
+      <input id="xauTexto" type="text" placeholder="Escreva sua mensagem" autocomplete="off" maxlength="300" enterkeyhint="send">
+      <button type="submit" id="xauEnviar" aria-label="Enviar">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+  <button class="xau-abrir" type="button" id="xauAbrir" aria-expanded="false" aria-controls="xauJanela">
+    <img src="/cardapio/img/xau-rosto.webp" width="160" height="160" alt="">
+    <span>Fale com o Xau</span>
+  </button>
+</aside>
 
 <script src="/cardapio/visual.js"></script>
 <script src="/cardapio/cardapio.js"></script>
+<script src="/cardapio/xau.js"></script>
 </body>
 </html>

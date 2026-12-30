@@ -48,7 +48,8 @@ public class AuthTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifeti
     public async Task So_os_endpoints_previstos_sao_publicos()
     {
         // Percorre todas as rotas: um endpoint novo sem proteção faz este teste falhar.
-        string[] publicos = ["GET api/auth/sessao", "GET api/health", "GET api/produtos", "POST api/auth/login"];
+        string[] publicos = ["GET api/auth/sessao", "GET api/health", "GET api/produtos",
+            "POST api/assistente/mensagem", "POST api/auth/login"];
         var encontrados = new List<string>();
         var http = await NavegadorComTokenAsync();
 

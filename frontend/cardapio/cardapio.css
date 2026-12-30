@@ -555,6 +555,10 @@ button {
 #detalhesIngredientes {
   color: var(--suave);
 }
+.alergenos {
+  margin-top: 14px;
+  font-size: 14px;
+}
 .fechar {
   position: absolute;
   top: 14px;
@@ -578,7 +582,7 @@ button {
 
 /* Rodapé */
 .rodape {
-  padding: 56px 0 max(40px, env(safe-area-inset-bottom));
+  padding: 56px 0 112px; /* Espaço para o botão do Xau. */
   background: var(--verde-escuro);
   color: #dcd8ca;
 }
@@ -614,14 +618,6 @@ button {
 }
 .rodape li {
   margin-top: 6px;
-}
-
-/* Posição do futuro assistente virtual */
-.assistente {
-  position: fixed;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  z-index: 8;
 }
 
 /* Efeitos somente para quem usa mouse */

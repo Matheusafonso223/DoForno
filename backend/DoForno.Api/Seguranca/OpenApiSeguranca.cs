@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -39,7 +40,8 @@ public class OpenApiSeguranca(string nomeDoCookie) : IOpenApiDocumentTransformer
             operation.Responses.TryAdd("403", new OpenApiResponse { Description = "A conta não é de administrador." });
         }
 
-        if (context.Description.HttpMethod is not "GET")
+        if (context.Description.HttpMethod is not "GET"
+            && !context.Description.ActionDescriptor.EndpointMetadata.OfType<IgnoreAntiforgeryTokenAttribute>().Any())
         {
             operation.Parameters ??= [];
             operation.Parameters.Add(new OpenApiParameter

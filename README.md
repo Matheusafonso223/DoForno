@@ -17,20 +17,37 @@ Abra http://localhost:5169/cardapio. A página é pública, não exige login e m
 - Produto indisponível: um produto ativo sem preço em nenhum tamanho ativo aparece como "Indisponível no momento".
 - Produto fora do cardápio: um produto desativado não aparece.
 - Descrição e ingredientes: aparecem quando cadastrados no banco. Sem ingredientes, a página orienta a consultar a equipe.
-- Assistente virtual: o espaço no canto inferior direito está reservado no HTML e no CSS, ainda oculto.
+
+## Xau, o assistente virtual
+No cardápio, clique no mascote no canto inferior direito. O Xau recomenda pizzas pelo gosto, pelas restrições e pelo orçamento, e informa preços, ingredientes e promoções. Exemplo: "quero frango sem cebola por até 50 reais".
+
+- Usa regras em C#, sem IA nem serviços externos. Produtos, preços e promoções vêm sempre do banco.
+- Restrições nunca são ignoradas. Se nenhuma pizza atende, ele diz isso.
+- Não garante a ausência de alérgenos: nesses casos, orienta a consultar a equipe.
+- Não cria pedidos. A conversa fica só na aba do navegador e não é gravada no servidor.
+- O limite é de 30 mensagens por minuto por endereço (configuração Assistente:MensagensPorMinuto).
+
+Como uma mensagem é respondida, em backend/DoForno.Api/Services/Assistente:
+1. LeitorDeCardapio reúne produtos, ingredientes e promoções ativas.
+2. IInterpretador transforma o texto em intenção e preferências. Hoje é o InterpretadorPorRegras; uma IA pode entrar aqui no futuro, sem mudar o restante.
+3. Recomendador escolhe as pizzas.
+4. Redator escreve a resposta.
+
+Os ingredientes e as descrições cadastrados pela migration IngredientesDemonstrativos são dados de demonstração. Confira com as receitas reais antes de usar com clientes, e revise os campos ContemCarne, ContemLactose e Picante.
 
 ## Endereços da API
 - /api/health mostra se a API está no ar.
 - /openapi/v1.json traz a documentação OpenAPI.
 - /api/painel traz os pedidos e os números do painel em uma resposta.
 - /api/produtos lista o cardápio. Com incluirIndisponiveis=true, traz também os produtos sem preço à venda.
+- /api/assistente/mensagem (POST) conversa com o Xau. Devolva o campo contexto da resposta anterior em cada mensagem.
 - /api/pedidos cria, lista, consulta, muda o status e cancela pedidos. O fluxo é NaFila, EmPreparo, Pronto e Entregue.
 - /api/indicadores traz os números do dia e os totais.
 
 - /api/auth/sessao, /api/auth/login e /api/auth/logout cuidam do acesso.
 
-São públicos somente a página e os dados do cardápio, a verificação de saúde, a sessão e o login. O restante exige administrador.
-Envios (POST e PATCH) exigem o cabeçalho X-CSRF-TOKEN, com o valor obtido em /api/auth/sessao.
+São públicos somente a página e os dados do cardápio, o Xau, a verificação de saúde, a sessão e o login. O restante exige administrador.
+Envios (POST e PATCH) exigem o cabeçalho X-CSRF-TOKEN, com o valor obtido em /api/auth/sessao. A exceção é o Xau, que não usa a sessão nem altera dados.
 A API só aceita acesso da própria máquina.
 
 ## Como configurar o banco
@@ -64,7 +81,7 @@ Antes de publicar em produção:
 - Defina ASPNETCORE_ENVIRONMENT=Production e use HTTPS. Sem HTTPS, o login não funciona nesse modo.
 - Informe a conexão em ConnectionStrings__DoForno, como variável de ambiente ou no cofre de segredos da hospedagem.
 - Troque AllowedHosts pelo domínio do site.
-- Atrás de um proxy, configure os cabeçalhos encaminhados (Forwarded Headers). Sem isso, todos os visitantes contam como um só endereço no limite de login.
+- Atrás de um proxy, configure os cabeçalhos encaminhados (Forwarded Headers). Sem isso, todos os visitantes contam como um só endereço nos limites de login e do Xau.
 - Guarde as chaves do Data Protection em local permanente e protegido. Sem isso, reiniciar o servidor pode encerrar as sessões.
 
 ## Como executar os testes
@@ -80,7 +97,8 @@ Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servid
 - frontend/api.js faz a comunicação com a API.
 - frontend/app.js desenha o quadro, atualiza os dados e envia as mudanças.
 - frontend/login.html e frontend/login.js formam a tela de login.
-- frontend/cardapio/ contém a página do cliente, com HTML, CSS, JavaScript, imagens e fonte próprios.
+- frontend/cardapio/ contém a página do cliente, com HTML, CSS, JavaScript, imagens e fonte próprios. O Xau fica em xau.js e xau.css.
+- frontend/assets/xau.png é o mascote original. O cardápio usa uma versão leve, em frontend/cardapio/img/xau-rosto.webp.
 - backend/DoForno.Api contém a API em C# com ASP.NET Core e Entity Framework Core.
 - backend/DoForno.Tests contém os testes automatizados.
 - backend/scripts contém os scripts de configuração do banco.
@@ -91,7 +109,7 @@ Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servid
 
 ## Limites
 O cardápio é só para consulta: não há carrinho, pagamento nem pedido pelo cliente.
-Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. As promoções ainda não são aplicadas aos pedidos. Não há troca de senha pelo painel.
+Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. As promoções são informadas pelo Xau, mas ainda não aparecem na página do cardápio nem são aplicadas aos pedidos do painel. Não há troca de senha pelo painel.
 Os pedidos do protótipo antigo, salvos no navegador, não são usados nem apagados.
 
 ## Próxima melhoria

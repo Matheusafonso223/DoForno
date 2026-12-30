@@ -47,7 +47,7 @@ public class CardapioTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLi
     [Fact]
     public async Task Pagina_do_cliente_nao_menciona_a_area_administrativa()
     {
-        foreach (var arquivo in new[] { "", "/cardapio.js", "/visual.js" })
+        foreach (var arquivo in new[] { "", "/cardapio.js", "/visual.js", "/xau.js" })
         {
             var texto = await _http.GetStringAsync("/cardapio" + arquivo);
             Assert.DoesNotContain("login", texto, StringComparison.OrdinalIgnoreCase);
@@ -99,13 +99,24 @@ public class CardapioTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLi
         await api.NoBancoAsync(async db =>
         {
             var produto = await db.Produtos.SingleAsync(p => p.Id == 4);
-            produto.Ingredientes.Add(new Ingrediente { Nome = "Teste B" });
-            produto.Ingredientes.Add(new Ingrediente { Nome = "Teste A" });
+            produto.Ingredientes.Add(new Ingrediente { Nome = "Zimbro" });
+            produto.Ingredientes.Add(new Ingrediente { Nome = "Alho" });
             await db.SaveChangesAsync();
         });
         var produtos = await ListarAsync();
-        Assert.Equal(["Teste A", "Teste B"], produtos.Single(p => p.Id == 4).Ingredientes);
+        Assert.Equal(["Alho", "Catupiry", "Frango desfiado", "Molho de tomate", "Mussarela", "Zimbro"],
+            produtos.Single(p => p.Id == 4).Ingredientes);
         Assert.Single(produtos.Single(p => p.Id == 4).Precos);
-        Assert.Empty(produtos.Single(p => p.Id == 1).Ingredientes);
+        Assert.DoesNotContain("Alho", produtos.Single(p => p.Id == 1).Ingredientes);
+    }
+
+    [Fact]
+    public async Task Dados_demonstrativos_mantem_nomes_e_precos()
+    {
+        var produtos = await ListarAsync();
+        Assert.Equal([("Calabresa", 40m), ("Frango com catupiry", 48m), ("Marguerita", 45m), ("Quatro queijos", 50m)],
+            produtos.Select(p => (p.Nome, p.Precos.Single().Valor)));
+        Assert.All(produtos, p => Assert.False(string.IsNullOrWhiteSpace(p.Descricao)));
+        Assert.Equal(["Calabresa", "Cebola", "Molho de tomate", "Mussarela", "Orégano"], produtos[0].Ingredientes);
     }
 }

@@ -37,7 +37,9 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     {
         // Fora de Development o User Secrets não é lido: os testes não alcançam o banco real.
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Login:TentativasPorMinuto", "1000"); // Há um teste próprio para o limite.
+        // Limites altos: há testes próprios para eles.
+        builder.UseSetting("Login:TentativasPorMinuto", "1000");
+        builder.UseSetting("Assistente:MensagensPorMinuto", "10000");
 
         builder.ConfigureTestServices(services =>
         {
@@ -118,6 +120,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     {
         Relogio.Agora = RelogioDeTeste.Inicio;
         await db.Pedidos.ExecuteDeleteAsync();
+        await db.Promocoes.ExecuteDeleteAsync();
         await db.Produtos.ExecuteUpdateAsync(s => s.SetProperty(p => p.Ativo, true));
         await db.ProdutoPrecos.Where(p => p.ProdutoId == 1)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Valor, 40m));

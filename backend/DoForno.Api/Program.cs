@@ -3,6 +3,7 @@ using DoForno.Api.Data;
 using DoForno.Api.Errors;
 using DoForno.Api.Seguranca;
 using DoForno.Api.Services;
+using DoForno.Api.Services.Assistente;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
@@ -23,6 +24,16 @@ builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<IndicadorService>();
 builder.Services.AddScoped<PainelService>();
 builder.Services.AddScoped<AuthService>();
+
+// Xau, o assistente do cardápio. Uma futura IA entra trocando o IInterpretador.
+builder.Services.AddScoped<PromocaoService>();
+builder.Services.AddScoped<LeitorDeCardapio>();
+builder.Services.AddSingleton<IInterpretador, InterpretadorPorRegras>();
+builder.Services.AddSingleton(Random.Shared);
+builder.Services.AddSingleton<Recomendador>();
+builder.Services.AddSingleton<Redator>();
+builder.Services.AddScoped<AssistenteService>();
+
 builder.Services.AddSingleton(TimeProvider.System); // Relógio trocável nos testes.
 
 // A conexão só é lida quando algum código pede o AppDbContext.

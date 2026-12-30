@@ -107,6 +107,104 @@ namespace DoForno.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("ingredientes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ContemCarne = false,
+                            ContemLactose = false,
+                            Nome = "Molho de tomate",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ContemCarne = false,
+                            ContemLactose = true,
+                            Nome = "Mussarela",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ContemCarne = true,
+                            ContemLactose = false,
+                            Nome = "Calabresa",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ContemCarne = false,
+                            ContemLactose = false,
+                            Nome = "Cebola",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ContemCarne = false,
+                            ContemLactose = false,
+                            Nome = "Orégano",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ContemCarne = false,
+                            ContemLactose = false,
+                            Nome = "Tomate",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ContemCarne = false,
+                            ContemLactose = false,
+                            Nome = "Manjericão",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ContemCarne = false,
+                            ContemLactose = true,
+                            Nome = "Parmesão",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ContemCarne = false,
+                            ContemLactose = true,
+                            Nome = "Provolone",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ContemCarne = false,
+                            ContemLactose = true,
+                            Nome = "Gorgonzola",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ContemCarne = true,
+                            ContemLactose = false,
+                            Nome = "Frango desfiado",
+                            Picante = false
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ContemCarne = false,
+                            ContemLactose = true,
+                            Nome = "Catupiry",
+                            Picante = false
+                        });
                 });
 
             modelBuilder.Entity("DoForno.Api.Models.ItemPedido", b =>
@@ -250,6 +348,7 @@ namespace DoForno.Api.Data.Migrations
                             Id = 1,
                             Ativo = true,
                             CategoriaId = 1,
+                            Descricao = "Calabresa com cebola e orégano, sobre molho de tomate e mussarela.",
                             Nome = "Calabresa"
                         },
                         new
@@ -257,6 +356,7 @@ namespace DoForno.Api.Data.Migrations
                             Id = 2,
                             Ativo = true,
                             CategoriaId = 1,
+                            Descricao = "Tomate e manjericão, sobre molho de tomate e mussarela.",
                             Nome = "Marguerita"
                         },
                         new
@@ -264,6 +364,7 @@ namespace DoForno.Api.Data.Migrations
                             Id = 3,
                             Ativo = true,
                             CategoriaId = 1,
+                            Descricao = "Mussarela, parmesão, provolone e gorgonzola.",
                             Nome = "Quatro queijos"
                         },
                         new
@@ -271,6 +372,7 @@ namespace DoForno.Api.Data.Migrations
                             Id = 4,
                             Ativo = true,
                             CategoriaId = 1,
+                            Descricao = "Frango desfiado com catupiry, sobre molho de tomate e mussarela.",
                             Nome = "Frango com catupiry"
                         });
                 });
@@ -622,6 +724,93 @@ namespace DoForno.Api.Data.Migrations
                     b.HasIndex("IngredienteId");
 
                     b.ToTable("produto_ingredientes");
+
+                    b.HasData(
+                        new
+                        {
+                            ProdutoId = 1,
+                            IngredienteId = 1
+                        },
+                        new
+                        {
+                            ProdutoId = 1,
+                            IngredienteId = 2
+                        },
+                        new
+                        {
+                            ProdutoId = 1,
+                            IngredienteId = 3
+                        },
+                        new
+                        {
+                            ProdutoId = 1,
+                            IngredienteId = 4
+                        },
+                        new
+                        {
+                            ProdutoId = 1,
+                            IngredienteId = 5
+                        },
+                        new
+                        {
+                            ProdutoId = 2,
+                            IngredienteId = 1
+                        },
+                        new
+                        {
+                            ProdutoId = 2,
+                            IngredienteId = 2
+                        },
+                        new
+                        {
+                            ProdutoId = 2,
+                            IngredienteId = 6
+                        },
+                        new
+                        {
+                            ProdutoId = 2,
+                            IngredienteId = 7
+                        },
+                        new
+                        {
+                            ProdutoId = 3,
+                            IngredienteId = 2
+                        },
+                        new
+                        {
+                            ProdutoId = 3,
+                            IngredienteId = 8
+                        },
+                        new
+                        {
+                            ProdutoId = 3,
+                            IngredienteId = 9
+                        },
+                        new
+                        {
+                            ProdutoId = 3,
+                            IngredienteId = 10
+                        },
+                        new
+                        {
+                            ProdutoId = 4,
+                            IngredienteId = 1
+                        },
+                        new
+                        {
+                            ProdutoId = 4,
+                            IngredienteId = 2
+                        },
+                        new
+                        {
+                            ProdutoId = 4,
+                            IngredienteId = 11
+                        },
+                        new
+                        {
+                            ProdutoId = 4,
+                            IngredienteId = 12
+                        });
                 });
 
             modelBuilder.Entity("promocao_produtos", b =>

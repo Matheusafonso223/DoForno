@@ -29,13 +29,27 @@ public class ProdutoConfiguration : IEntityTypeConfiguration<Produto>
                     .HasForeignKey("IngredienteId").OnDelete(DeleteBehavior.Restrict),
                 esquerda => esquerda.HasOne(typeof(Produto)).WithMany()
                     .HasForeignKey("ProdutoId").OnDelete(DeleteBehavior.Cascade),
-                ligacao => ligacao.HasKey("ProdutoId", "IngredienteId"));
+                ligacao =>
+                {
+                    ligacao.HasKey("ProdutoId", "IngredienteId");
+
+                    // Dados demonstrativos: ingredientes de cada pizza do cardápio inicial.
+                    (int Produto, int[] Ingredientes)[] receitas =
+                    [
+                        (1, [1, 2, 3, 4, 5]),  // Calabresa
+                        (2, [1, 2, 6, 7]),     // Marguerita
+                        (3, [2, 8, 9, 10]),    // Quatro queijos
+                        (4, [1, 2, 11, 12])    // Frango com catupiry
+                    ];
+                    ligacao.HasData(receitas.SelectMany(r => r.Ingredientes.Select(
+                        ingrediente => new { ProdutoId = r.Produto, IngredienteId = ingrediente })));
+                });
 
         // Os mesmos nomes usados no painel (frontend/app.js).
         builder.HasData(
-            new Produto { Id = 1, Nome = "Calabresa", CategoriaId = 1 },
-            new Produto { Id = 2, Nome = "Marguerita", CategoriaId = 1 },
-            new Produto { Id = 3, Nome = "Quatro queijos", CategoriaId = 1 },
-            new Produto { Id = 4, Nome = "Frango com catupiry", CategoriaId = 1 });
+            new Produto { Id = 1, Nome = "Calabresa", CategoriaId = 1, Descricao = "Calabresa com cebola e orégano, sobre molho de tomate e mussarela." },
+            new Produto { Id = 2, Nome = "Marguerita", CategoriaId = 1, Descricao = "Tomate e manjericão, sobre molho de tomate e mussarela." },
+            new Produto { Id = 3, Nome = "Quatro queijos", CategoriaId = 1, Descricao = "Mussarela, parmesão, provolone e gorgonzola." },
+            new Produto { Id = 4, Nome = "Frango com catupiry", CategoriaId = 1, Descricao = "Frango desfiado com catupiry, sobre molho de tomate e mussarela." });
     }
 }

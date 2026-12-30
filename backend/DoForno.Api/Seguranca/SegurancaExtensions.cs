@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DoForno.Api.Seguranca;
 
@@ -14,6 +15,7 @@ namespace DoForno.Api.Seguranca;
 public static class SegurancaExtensions
 {
     public const string LimiteDeLogin = "login";
+    public const string LimiteDoAssistente = "assistente";
     public static readonly TimeSpan DuracaoDaSessao = TimeSpan.FromHours(12);
 
     public static void AddSeguranca(this WebApplicationBuilder builder)
@@ -87,6 +89,7 @@ public static class SegurancaExtensions
         });
 
         var tentativas = builder.Configuration.GetValue("Login:TentativasPorMinuto", 10);
+        var mensagens = builder.Configuration.GetValue("Assistente:MensagensPorMinuto", 30);
         services.AddRateLimiter(opcoes =>
         {
             opcoes.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -95,13 +98,18 @@ public static class SegurancaExtensions
                 contexto.HttpContext.Response.Headers.RetryAfter = "60";
                 return ValueTask.CompletedTask;
             };
-            opcoes.AddPolicy(LimiteDeLogin, contexto => RateLimitPartition.GetFixedWindowLimiter(
-                contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = tentativas,
-                    Window = TimeSpan.FromMinutes(1)
-                }));
+            LimitarPorMinuto(LimiteDeLogin, tentativas);
+            LimitarPorMinuto(LimiteDoAssistente, mensagens);
+
+            // Cada endereço tem sua própria contagem.
+            void LimitarPorMinuto(string nome, int limite) =>
+                opcoes.AddPolicy(nome, contexto => RateLimitPartition.GetFixedWindowLimiter(
+                    contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = limite,
+                        Window = TimeSpan.FromMinutes(1)
+                    }));
         });
     }
 
@@ -117,14 +125,19 @@ public static class SegurancaExtensions
             return proximo(contexto);
         });
 
-    /// <summary>Recusa qualquer alteração na API sem um token CSRF válido.</summary>
+    /// <summary>
+    /// Recusa qualquer alteração na API sem um token CSRF válido. A exceção é o endpoint marcado com
+    /// [IgnoreAntiforgeryToken]: use só no que não altera dados nem depende da sessão.
+    /// </summary>
     public static void UseProtecaoCsrf(this WebApplication app) =>
         app.Use(async (contexto, proximo) =>
         {
             var metodo = contexto.Request.Method;
             var somenteLeitura = HttpMethods.IsGet(metodo) || HttpMethods.IsHead(metodo) || HttpMethods.IsOptions(metodo);
 
-            if (contexto.Request.Path.StartsWithSegments("/api") && !somenteLeitura)
+            var dispensado = contexto.GetEndpoint()?.Metadata.GetMetadata<IgnoreAntiforgeryTokenAttribute>() is not null;
+
+            if (contexto.Request.Path.StartsWithSegments("/api") && !somenteLeitura && !dispensado)
             {
                 var antiforgery = contexto.RequestServices.GetRequiredService<IAntiforgery>();
                 if (!await antiforgery.IsRequestValidAsync(contexto))

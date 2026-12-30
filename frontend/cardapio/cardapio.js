@@ -176,7 +176,7 @@ function mostrarDetalhes() {
     }) : [criar('li', 'indisponivel', 'Indisponível no momento')]))
     $('#detalhesIngredientes').textContent = produto.ingredientes.length
       ? produto.ingredientes.join(', ') + '.'
-      : 'Consulte nossa equipe sobre os ingredientes e possíveis alergênicos.'
+      : 'Consulte nossa equipe sobre os ingredientes.'
   } else {
     // Link antigo, ou produto retirado do cardápio.
     if (janela.open) janela.close()
