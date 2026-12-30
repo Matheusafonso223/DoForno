@@ -7,7 +7,16 @@ using DoForno.Api.Services.Assistente;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
+// Publicada, a aplicação leva o frontend ao lado do executável e pode ser iniciada de qualquer pasta.
+// Em desenvolvimento, ele é lido direto da pasta frontend do repositório.
+var frontendPublicado = Path.Combine(AppContext.BaseDirectory, "frontend");
+var publicada = Directory.Exists(frontendPublicado);
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = publicada ? AppContext.BaseDirectory : null
+});
 
 // 1. Serviços: o que a aplicação tem disponível para usar.
 builder.Services.AddControllers();
@@ -47,6 +56,14 @@ builder.Services.AddDbContext<AppDbContext>(opcoes =>
     opcoes.UseMySQL(conexao);
 });
 
+// Reduz HTML, CSS, JavaScript e SVG do cardápio. Só ele usa: são arquivos públicos, sem segredos,
+// e por isso comprimir também em HTTPS não abre brecha.
+builder.Services.AddResponseCompression(opcoes =>
+{
+    opcoes.EnableForHttps = true;
+    opcoes.MimeTypes = ["text/html", "text/css", "text/javascript", "image/svg+xml"];
+});
+
 builder.AddSeguranca();
 
 var app = builder.Build();
@@ -68,8 +85,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
-var frontend = new PhysicalFileProvider(
-    Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "frontend")));
+var frontend = new PhysicalFileProvider(publicada
+    ? frontendPublicado
+    : Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "frontend")));
 
 // Arquivos liberados sem login. Qualquer outro arquivo do frontend exige sessão.
 string[] publicos = ["/login.html", "/login.js", "/api.js", "/style.css"];
@@ -87,6 +105,7 @@ app.UseWhen(
 var cardapio = new PhysicalFileProvider(Path.Combine(frontend.Root, "cardapio"));
 app.MapWhen(contexto => contexto.Request.Path.StartsWithSegments("/cardapio"), ramo =>
 {
+    ramo.UseResponseCompression();
     ramo.UseDefaultFiles(new DefaultFilesOptions
     {
         FileProvider = cardapio,

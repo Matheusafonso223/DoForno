@@ -105,6 +105,7 @@ article button:first-child:not(:only-child),
   width: auto;
 }
 summary {
+  padding: 4px 0;
   cursor: pointer;
   font-weight: bold;
 }
@@ -146,9 +147,23 @@ article button:first-child:not(:only-child) {
     color: #333;
 }
 
-article button:last-child {
-    flex: 1;
-    min-width: 0;
+/* Sem espaço para os dois, o botão principal desce para a linha de baixo em vez de vazar. */
+article > div:last-child {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+article > div:last-child button {
+    flex: 1 0 auto;
+}
+
+article > div:last-child button:last-child {
+    flex-grow: 1000;
+}
+
+article button.voltar {
+    background: #eeeeee;
+    color: #333;
 }
 
 /* Dashboard */
@@ -373,6 +388,14 @@ summary:focus-visible {
     }
 }
 
+.oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 /* Promoções */
 .sessao nav {
     display: flex;
@@ -395,6 +418,16 @@ summary:focus-visible {
 
 .sessao nav a:focus-visible {
     outline: 3px solid #eab308;
+}
+
+header strong {
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .sessao span {
+        display: none;
+    }
 }
 
 s {

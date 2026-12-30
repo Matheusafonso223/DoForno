@@ -66,7 +66,7 @@ const xau = (() => {
   }
 
   function balao(mensagem) {
-    const item = criar('li', 'xau-mensagem ' + mensagem.autor)
+    const item = criar('div', 'xau-mensagem ' + mensagem.autor)
     item.append(criar('span', 'oculto', mensagem.autor === 'xau' ? 'Xau disse:' : 'Você disse:'))
     item.append(criar('p', 'xau-balao', mensagem.texto))
     if (mensagem.pizzas?.length) {
@@ -132,7 +132,7 @@ const xau = (() => {
     lista.querySelector('.xau-erro')?.remove()
     if (!repetindo) acrescentar({autor: 'cliente', texto})
 
-    const digitando = criar('li', 'xau-mensagem xau xau-digitando')
+    const digitando = criar('div', 'xau-mensagem xau xau-digitando')
     digitando.append(criar('span', 'oculto', 'Xau está digitando'), criar('i'), criar('i'), criar('i'))
     lista.append(digitando)
     rolar()
@@ -162,7 +162,7 @@ const xau = (() => {
 
   // O erro não entra no histórico: some quando a conversa continua.
   function mostrarErro(texto, status) {
-    const item = criar('li', 'xau-mensagem xau xau-erro')
+    const item = criar('div', 'xau-mensagem xau xau-erro')
     item.append(criar('p', 'xau-balao', status === 429
       ? 'Recebi muitas mensagens seguidas. Espere um minuto e tente de novo.'
       : 'Não consegui responder agora. Verifique sua conexão e tente de novo.'))

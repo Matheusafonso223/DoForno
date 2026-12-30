@@ -66,7 +66,10 @@ function imagem(produto, tamanhos) {
   elemento.onerror = usarIlustracao
   elemento.alt = foto.descricao
   elemento.sizes = tamanhos
-  elemento.srcset = [480, 720, 960, 1448].map(largura => base + '-' + largura + '.webp ' + largura + 'w').join(', ')
+  // No celular, 960 pixels já ficam nítidos; a de 1448 pesa o triplo sem diferença visível.
+  const celular = matchMedia('(max-width: 760px), (max-height: 500px)').matches
+  const larguras = celular ? [480, 720, 960] : [480, 720, 960, 1448]
+  elemento.srcset = larguras.map(largura => base + '-' + largura + '.webp ' + largura + 'w').join(', ')
   elemento.src = base + '-960.webp'
   return elemento
 }

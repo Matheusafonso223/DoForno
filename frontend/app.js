@@ -47,7 +47,9 @@ function cartao(pedido) {
 
   const botoes = criar('div')
   if (etapa > 0) {
-    botoes.append(botao('Voltar', 'voltar', () => mover(pedido, etapas[etapa - 1])))
+    const voltar = botao('Voltar', 'voltar', () => mover(pedido, etapas[etapa - 1]))
+    voltar.className = 'voltar'
+    botoes.append(voltar)
   }
   if (etapa < 3) {
     botoes.append(botao(ocupado ? 'Salvando…' : etapas[etapa].acao, 'avancar',

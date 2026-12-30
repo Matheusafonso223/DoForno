@@ -884,3 +884,10 @@ button {
     transition: none !important;
   }
 }
+
+/* Celular deitado: o filtro rola com a página, para sobrar altura para as pizzas. */
+@media (max-height: 500px) {
+  .ferramentas {
+    position: static;
+  }
+}

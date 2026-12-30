@@ -11,6 +11,13 @@
     <UserSecretsId>doforno-api</UserSecretsId>
   </PropertyGroup>
 
+  <!-- Leva o frontend para a pasta publicada. Os originais em assets/ não são usados pelas páginas. -->
+  <ItemGroup>
+    <Content Include="..\..\frontend\**" Exclude="..\..\frontend\assets\**"
+             Link="frontend\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />

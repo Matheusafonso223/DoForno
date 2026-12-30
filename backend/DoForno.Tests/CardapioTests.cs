@@ -43,6 +43,22 @@ public class CardapioTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLi
     }
 
     [Theory]
+    [InlineData("/cardapio", true)]
+    [InlineData("/cardapio/cardapio.css", true)]
+    [InlineData("/cardapio/cardapio.js", true)]
+    [InlineData("/cardapio/img/banner.webp", false)] // Já é um formato comprimido.
+    [InlineData("/api/produtos", false)]
+    [InlineData("/login.html", false)] // A compressão vale só para a área do cliente.
+    public async Task Comprime_somente_os_textos_do_cardapio(string caminho, bool comprimido)
+    {
+        var requisicao = new HttpRequestMessage(HttpMethod.Get, caminho);
+        requisicao.Headers.Add("Accept-Encoding", "br, gzip");
+        var resposta = await _http.SendAsync(requisicao);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Equal(comprimido, resposta.Content.Headers.ContentEncoding.Contains("br"));
+    }
+
+    [Theory]
     [InlineData("/cardapio/nao-existe")]
     [InlineData("/cardapio/app.js")]
     [InlineData("/cardapio/../app.js")]

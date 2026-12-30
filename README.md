@@ -86,6 +86,13 @@ O mesmo comando cria outras contas. Se alguém perder a senha, crie uma conta co
 - A sessão usa cookie HttpOnly e SameSite=Strict. Dura até 12 horas ou até o navegador ser fechado.
 - Cinco senhas erradas bloqueiam a conta por 10 minutos. Cada endereço pode tentar 10 logins por minuto.
 
+## Como publicar
+Gere a pasta com tudo o que a aplicação precisa, inclusive o frontend:
+
+    dotnet publish backend/DoForno.Api -c Release -o publicacao
+
+Copie a pasta para o servidor e inicie o DoForno.Api de dentro dela. O código-fonte não é necessário.
+
 Antes de publicar em produção:
 - Defina ASPNETCORE_ENVIRONMENT=Production e use HTTPS. Sem HTTPS, o login não funciona nesse modo.
 - Informe a conexão em ConnectionStrings__DoForno, como variável de ambiente ou no cofre de segredos da hospedagem.
@@ -123,6 +130,3 @@ Para rodá-los no MySQL, informe em DOFORNO_TESTES_MYSQL a conexão de um servid
 O cardápio é só para consulta: não há carrinho, pagamento nem pedido pelo cliente.
 Projeto de estudo. O formulário cria pedidos com um sabor, embora a API aceite vários. Não há troca de senha pelo painel.
 Os pedidos do protótipo antigo, salvos no navegador, não são usados nem apagados.
-
-## Próxima melhoria
-Criar um filtro de mesa que preserve o total geral e mostre somente os cartões correspondentes.
